@@ -9,7 +9,7 @@ import {
   useState,
 } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Volume2, VolumeX } from "lucide-react";
+import { Menu, Volume2, VolumeX, X } from "lucide-react";
 import { siteData } from "@/data";
 import { useGame } from "@/components/GameContext";
 import { CartoonGamerAvatar } from "@/components/CartoonGamerAvatar";
@@ -23,6 +23,11 @@ const HUD_TABS = [
   { id: "squad-up", label: "SQUAD", hotkey: "6" },
 ];
 
+const CHAMFER_MENU_CLIP =
+  "polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)";
+const CHAMFER_BTN_CLIP =
+  "polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%)";
+
 function useReticlePosition(targetId, containerRef) {
   const [rect, setRect] = useState({ left: 0, width: 0, ready: false });
 
@@ -32,7 +37,10 @@ function useReticlePosition(targetId, containerRef) {
 
     const measure = () => {
       const el = container.querySelector(`[data-hud-tab="${targetId}"]`);
-      if (!el) return;
+      if (!el || container.offsetWidth === 0) {
+        setRect((prev) => (prev.ready ? { ...prev, ready: false } : prev));
+        return;
+      }
       setRect({
         left: el.offsetLeft,
         width: el.offsetWidth,
@@ -43,6 +51,7 @@ function useReticlePosition(targetId, containerRef) {
     const raf = requestAnimationFrame(measure);
     const ro = new ResizeObserver(measure);
     ro.observe(container);
+    window.addEventListener("resize", measure, { passive: true });
 
     if (document.fonts?.ready) {
       document.fonts.ready.then(measure).catch(() => {});
@@ -51,6 +60,7 @@ function useReticlePosition(targetId, containerRef) {
     return () => {
       cancelAnimationFrame(raf);
       ro.disconnect();
+      window.removeEventListener("resize", measure);
     };
   }, [containerRef, targetId]);
 
@@ -82,17 +92,18 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
   const [hoveredId, setHoveredId] = useState(null);
   const [focusedId, setFocusedId] = useState(null);
   const [glitchId, setGlitchId] = useState(null);
-  const [isMini, setIsMini] = useState(false);
-  const [pingMs, setPingMs] = useState(24);
+  const [pingMs, setPingMs] = useState(22);
   const [ctaRippleKey, setCtaRippleKey] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const shellRef = useRef(null);
   const navRowRef = useRef(null);
   const xpFillRef = useRef(null);
   const glitchTimerRef = useRef(null);
 
-  // Map sub-sections so the lock-on reticle highlights the matching tab during scroll
+  // BOARD lives on the page without a nav tab; highlight MISSIONS while reading it
   const mappedActiveId = useMemo(() => {
-    if (activeSection === "career") return "missions";
+    if (activeSection === "board") return "missions";
     if (HUD_TABS.some((tab) => tab.id === activeSection)) {
       return activeSection;
     }
@@ -107,6 +118,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
     (id) => {
       playSfx("tick");
       setActiveSection(id);
+      setMobileMenuOpen(false);
       scrollToTarget(`#${id}`);
     },
     [playSfx, scrollToTarget, setActiveSection]
@@ -133,13 +145,42 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
     return () => clearTimeout(glitchTimerRef.current);
   }, []);
 
-  // Scroll mini mode (> 60px) + thin scroll XP bar under navbar
+  // Close mobile HUD drawer on outside click, Escape key, or desktop resize (>= 900px)
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+
+    const onPointerDown = (e) => {
+      if (shellRef.current && !shellRef.current.contains(e.target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+      }
+    };
+    const onResize = () => {
+      if (window.innerWidth >= 900) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("pointerdown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      window.removeEventListener("pointerdown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [mobileMenuOpen]);
+
+  // Thin scroll XP bar under navbar
   useEffect(() => {
     let rafPending = false;
     const syncScroll = () => {
       rafPending = false;
       const sy = window.scrollY;
-      setIsMini(sy > 60);
       if (xpFillRef.current) {
         const docH =
           document.documentElement.scrollHeight - window.innerHeight;
@@ -169,7 +210,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
     return () => clearInterval(interval);
   }, []);
 
-  // Hotkeys 1..5 to scroll to sections cleanly
+  // Hotkeys 1..6 to scroll to sections cleanly
   useEffect(() => {
     const onKeyDown = (e) => {
       if (isInputFocused(e.target)) return;
@@ -186,6 +227,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
 
   return (
     <motion.div
+      ref={shellRef}
       initial={prefersReduced ? false : { scaleX: 0.45, opacity: 0 }}
       animate={{ scaleX: 1, opacity: 1 }}
       transition={
@@ -200,11 +242,11 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
         transformOrigin: "center center",
         filter: "drop-shadow(0 0 18px rgba(25, 240, 255, 0.28))",
       }}
-      className="fixed bottom-[max(10px,env(safe-area-inset-bottom))] left-1/2 z-50 w-[calc(100%-16px)] max-w-[1180px] -translate-x-1/2 min-[860px]:top-[10px] min-[860px]:bottom-auto"
+      className="fixed top-[10px] left-1/2 z-50 mx-auto w-[calc(100%-32px)] max-w-[1200px] -translate-x-1/2 sm:w-[calc(100%-48px)]"
     >
-      {/* OUTER CLIPPED NEON GRADIENT SHELL (1.5px Flowing Border) */}
+      {/* OUTER CLIPPED NEON GRADIENT SHELL */}
       <div className="hud-chamfer-outer hud-neon-edge relative p-[1.5px]">
-        {/* Comet light running left -> right along the top edge every ~4.5s */}
+        {/* Comet streak along top edge */}
         {!prefersReduced && (
           <div
             aria-hidden="true"
@@ -221,16 +263,10 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
           </div>
         )}
 
-        {/* INNER DARK CHAMFERED PLATE */}
-        <div
-          className={`hud-chamfer-inner relative backdrop-blur-xl transition-[padding] duration-300 ${
-            isMini
-              ? "px-4 pt-1.5 pb-[6px] min-[860px]:px-5 min-[860px]:pt-1.5 min-[860px]:pb-[6px]"
-              : "px-4 pt-1.5 pb-[6px] min-[860px]:px-6 min-[860px]:pt-2 min-[860px]:pb-[9px]"
-          }`}
-        >
-          <div className="flex items-center justify-between gap-2 min-[860px]:gap-4">
-            {/* LEFT: 46px Hexagon Emblem + SHUBHAM Tag (Desktop >= 860px) */}
+        {/* INNER COMPACT PLATE */}
+        <div className="hud-chamfer-inner relative px-4 py-[9px] backdrop-blur-xl sm:px-5">
+          <div className="flex items-center justify-between gap-4 min-[900px]:gap-8">
+            {/* LEFT ZONE: 42px Hex Avatar + SHUBHAM + PLAYER 01 · ONLINE */}
             <a
               href="#lobby"
               onClick={(e) => {
@@ -238,209 +274,215 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
                 jumpToSection("lobby");
               }}
               aria-label="Scroll to top Lobby"
-              className="group hidden shrink-0 items-center gap-3 focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none min-[860px]:flex"
+              className="group flex shrink-0 items-center gap-3 focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none"
             >
-              {/* 46px Cyan Hexagon Emblem with Cartoon/Photo Avatar */}
-              <div className="relative flex h-[46px] w-[46px] shrink-0 items-center justify-center">
+              <div className="relative flex h-[40px] w-[40px] shrink-0 items-center justify-center sm:h-[42px] sm:w-[42px]">
                 <svg
-                  viewBox="0 0 46 46"
+                  viewBox="0 0 42 42"
                   aria-hidden="true"
-                  className="absolute inset-0 m-auto h-[42px] w-[42px] transition-transform duration-200 group-hover:scale-105"
+                  className="absolute inset-0 m-auto h-full w-full transition-transform duration-200 group-hover:scale-105"
                 >
                   <polygon
-                    points="23,2 41,12.5 41,33.5 23,44 5,33.5 5,12.5"
+                    points="21,2 38,11.5 38,30.5 21,40 4,30.5 4,11.5"
                     fill="#171250"
                     stroke="#19f0ff"
-                    strokeWidth="1.75"
+                    strokeWidth="1.6"
                   />
                 </svg>
 
-                {/* Circular clipped cartoon avatar (r ≈ 17 inside 46px hex) on dark indigo (#171250) */}
-                <div className="relative z-20 h-[34px] w-[34px] overflow-hidden rounded-full bg-[#171250] ring-1 ring-[#19f0ff]/45">
+                <div className="relative z-20 h-[30px] w-[30px] overflow-hidden rounded-full bg-[#171250] ring-1 ring-[#19f0ff]/45 sm:h-[32px] sm:w-[32px]">
                   <CartoonGamerAvatar
                     variant="head"
                     hasCustomAvatar={hasCustomAvatar}
-                    sizes="34px"
+                    sizes="32px"
                     preload={true}
                     className="h-full w-full scale-[1.25] object-cover object-[50%_16%]"
                   />
                 </div>
               </div>
 
-              <div className="flex flex-col leading-none">
-                <span className="text-sm font-bold tracking-[0.2em] uppercase text-[#eaf6ff]">
+              <div className="hidden flex-col leading-none sm:flex">
+                <span className="whitespace-nowrap text-[15px] font-bold tracking-[0.14em] uppercase text-[#eaf6ff]">
                   {siteData.brand}
                 </span>
-                {!isMini && (
-                  <span className="mt-1 inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.14em] uppercase text-[#19f0ff]">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#19f0ff] shadow-[0_0_8px_#19f0ff]" />
-                    <span>PLAYER 01 · ONLINE</span>
-                  </span>
-                )}
+                <span className="mt-1 inline-flex items-center gap-1.5 whitespace-nowrap text-[10px] font-semibold tracking-[0.12em] uppercase text-[#19f0ff]">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#19f0ff] shadow-[0_0_8px_#19f0ff]" />
+                  <span>PLAYER 01 · ONLINE</span>
+                </span>
               </div>
             </a>
 
-            {/* CENTRE: Slanted Parallelogram Tabs + Lock-On Reticle (Desktop & Mobile) */}
-            <nav
-              aria-label="Main"
-              className="flex min-w-0 flex-1 items-center justify-center"
-            >
-              <div
-                ref={navRowRef}
-                onMouseLeave={() => setHoveredId(null)}
-                className="relative flex w-full items-center justify-between min-[860px]:w-auto min-[860px]:justify-center"
+            {/* CENTER ZONE: 6 Slanted Tabs With Thin Dividers (>= 900px) or HUD MENU (< 900px) */}
+            <div className="flex min-w-0 items-center justify-center">
+              <button
+                type="button"
+                onClick={() => {
+                  playSfx("tick");
+                  setMobileMenuOpen((v) => !v);
+                }}
+                aria-expanded={mobileMenuOpen}
+                aria-controls="hud-mobile-drawer"
+                aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+                className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap border border-[#19f0ff]/55 bg-[#070a18]/90 px-3.5 py-1.5 font-orbitron text-[11px] font-bold tracking-[0.14em] uppercase text-[#19f0ff] transition-colors hover:bg-[#19f0ff]/12 focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none min-[900px]:hidden"
+                style={{ clipPath: CHAMFER_BTN_CLIP }}
               >
-                {/* TARGETING LOCK-ON RETICLE (Skewed -16deg, 4 Cyan Corner Brackets + Faint Cyan Fill) */}
-                <div
-                  aria-hidden="true"
-                  style={{
-                    transform: `translate3d(${reticle.left}px, 0, 0) skewX(-16deg)`,
-                    width: `${reticle.width}px`,
-                    opacity: reticle.ready ? 1 : 0,
-                    transition: prefersReduced
-                      ? "none"
-                      : "transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease",
-                  }}
-                  className="pointer-events-none absolute top-0 bottom-0 left-0 bg-[#19f0ff]/10"
-                >
-                  {/* Top-Left Corner Bracket */}
-                  <span className="absolute top-0 left-0 h-[13px] w-[13px] border-t-2 border-l-2 border-[#19f0ff]" />
-                  {/* Top-Right Corner Bracket */}
-                  <span className="absolute top-0 right-0 h-[13px] w-[13px] border-t-2 border-r-2 border-[#19f0ff]" />
-                  {/* Bottom-Left Corner Bracket */}
-                  <span className="absolute bottom-0 left-0 h-[13px] w-[13px] border-b-2 border-l-2 border-[#19f0ff]" />
-                  {/* Bottom-Right Corner Bracket */}
-                  <span className="absolute right-0 bottom-0 h-[13px] w-[13px] border-r-2 border-b-2 border-[#19f0ff]" />
-                </div>
+                {mobileMenuOpen ? (
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
+                <span>MENU</span>
+              </button>
 
-                {/* SLIDING ACTIVE NEON UNDERLINE */}
-                {activeUnderline.ready && (
-                  <span
+              <nav
+                aria-label="Main"
+                className="hidden items-center justify-center min-[900px]:flex"
+              >
+                <div
+                  ref={navRowRef}
+                  onMouseLeave={() => setHoveredId(null)}
+                  className="relative flex items-center gap-1 min-[1100px]:gap-2"
+                >
+                  {/* TARGETING LOCK-ON RETICLE */}
+                  <div
                     aria-hidden="true"
                     style={{
-                      transform: `translate3d(${activeUnderline.left + 8}px, 0, 0)`,
-                      width: `${Math.max(14, activeUnderline.width - 16)}px`,
+                      transform: `translate3d(${reticle.left}px, 0, 0) skewX(-16deg)`,
+                      width: `${reticle.width}px`,
+                      opacity: reticle.ready ? 1 : 0,
                       transition: prefersReduced
                         ? "none"
-                        : "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), width 0.42s cubic-bezier(0.22, 1, 0.36, 1)",
+                        : "transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.15s ease",
                     }}
-                    className="pointer-events-none absolute bottom-0 left-0 z-20 h-[2px] bg-[#00f0ff] shadow-[0_0_12px_#00f0ff]"
-                  />
-                )}
+                    className="pointer-events-none absolute top-0 bottom-0 left-0 bg-[#19f0ff]/10"
+                  >
+                    <span className="absolute top-0 left-0 h-[10px] w-[10px] border-t-2 border-l-2 border-[#19f0ff]" />
+                    <span className="absolute top-0 right-0 h-[10px] w-[10px] border-t-2 border-r-2 border-[#19f0ff]" />
+                    <span className="absolute bottom-0 left-0 h-[10px] w-[10px] border-b-2 border-l-2 border-[#19f0ff]" />
+                    <span className="absolute right-0 bottom-0 h-[10px] w-[10px] border-r-2 border-b-2 border-[#19f0ff]" />
+                  </div>
 
-                {HUD_TABS.map((tab, index) => {
-                  const isActive = mappedActiveId === tab.id;
-                  const isTargeted = targetId === tab.id;
-                  const isGlitching = glitchId === tab.id;
+                  {/* SLIDING ACTIVE NEON UNDERLINE */}
+                  {activeUnderline.ready && (
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        transform: `translate3d(${activeUnderline.left + 6}px, 0, 0)`,
+                        width: `${Math.max(12, activeUnderline.width - 12)}px`,
+                        transition: prefersReduced
+                          ? "none"
+                          : "transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), width 0.42s cubic-bezier(0.22, 1, 0.36, 1)",
+                      }}
+                      className="pointer-events-none absolute bottom-0 left-0 z-20 h-[2px] bg-[#00f0ff] shadow-[0_0_12px_#00f0ff]"
+                    />
+                  )}
 
-                  return (
-                    <div
-                      key={tab.id}
-                      className="flex flex-1 items-center min-[860px]:flex-initial"
-                    >
-                      <a
-                        data-hud-tab={tab.id}
-                        href={`#${tab.id}`}
-                        aria-current={isActive ? "page" : undefined}
-                        onMouseEnter={() => {
-                          setHoveredId(tab.id);
-                          playTabGlitch(tab.id);
-                        }}
-                        onMouseLeave={() => clearTabGlitch(tab.id)}
-                        onFocus={() => {
-                          setFocusedId(tab.id);
-                          playTabGlitch(tab.id);
-                        }}
-                        onBlur={() => {
-                          setFocusedId(null);
-                          clearTabGlitch(tab.id);
-                        }}
-                        onClick={(e) => {
-                          e.preventDefault();
-                          setHoveredId(null);
-                          setFocusedId(null);
-                          clearTabGlitch(tab.id);
-                          e.currentTarget.blur();
-                          jumpToSection(tab.id);
-                        }}
-                        className="relative z-10 flex w-full -skew-x-[16deg] items-center justify-center px-1 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none min-[860px]:w-auto min-[860px]:px-3 min-[1024px]:px-3.5 min-[1024px]:pr-4.5"
-                      >
-                        <span
-                          onAnimationEnd={() => clearTabGlitch(tab.id)}
-                          style={{
-                            textShadow: isGlitching ? undefined : "none",
+                  {HUD_TABS.map((tab, index) => {
+                    const isActive = mappedActiveId === tab.id;
+                    const isTargeted = targetId === tab.id;
+                    const isGlitching = glitchId === tab.id;
+
+                    return (
+                      <div key={tab.id} className="flex items-center gap-1 min-[1100px]:gap-2">
+                        <a
+                          data-hud-tab={tab.id}
+                          href={`#${tab.id}`}
+                          aria-current={isActive ? "page" : undefined}
+                          onMouseEnter={() => {
+                            setHoveredId(tab.id);
+                            playTabGlitch(tab.id);
                           }}
-                          className={`relative inline-block skew-x-[16deg] text-[9.5px] font-bold tracking-[0.04em] uppercase transition-colors min-[860px]:text-xs min-[860px]:tracking-[0.14em] ${
-                            isActive || isTargeted
-                              ? "text-[#ffffff]"
-                              : "text-[#8a96b8] hover:text-[#eaf6ff]"
-                          } ${isGlitching ? "hud-tab-glitch" : ""}`}
+                          onMouseLeave={() => clearTabGlitch(tab.id)}
+                          onFocus={() => {
+                            setFocusedId(tab.id);
+                            playTabGlitch(tab.id);
+                          }}
+                          onBlur={() => {
+                            setFocusedId(null);
+                            clearTabGlitch(tab.id);
+                          }}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setHoveredId(null);
+                            setFocusedId(null);
+                            clearTabGlitch(tab.id);
+                            e.currentTarget.blur();
+                            jumpToSection(tab.id);
+                          }}
+                          className="relative z-10 flex shrink-0 -skew-x-[16deg] items-center justify-center px-2.5 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none min-[1180px]:px-3.5"
                         >
-                          {tab.label}
+                          <span
+                            onAnimationEnd={() => clearTabGlitch(tab.id)}
+                            style={{
+                              textShadow: isGlitching ? undefined : "none",
+                            }}
+                            className={`relative inline-flex skew-x-[16deg] items-start gap-0.5 whitespace-nowrap text-[11px] font-bold tracking-[0.09em] uppercase transition-colors min-[1180px]:text-[12px] min-[1180px]:tracking-[0.11em] ${
+                              isActive || isTargeted
+                                ? "text-[#ffffff]"
+                                : "text-[#8a96b8] hover:text-[#eaf6ff]"
+                            } ${isGlitching ? "hud-tab-glitch" : ""}`}
+                          >
+                            <span>{tab.label}</span>
+                            <sup
+                              aria-hidden="true"
+                              className={`text-[9px] leading-none font-bold tabular-nums ${
+                                isActive
+                                  ? `text-[#00f0ff] ${
+                                      prefersReduced ? "" : "animate-pulse"
+                                    }`
+                                  : isTargeted
+                                  ? "text-[#19f0ff]"
+                                  : "text-[#8a96b8]/75"
+                              }`}
+                            >
+                              {tab.hotkey}
+                            </sup>
+                          </span>
+                        </a>
 
-                          {/* Hotkey 1..5 top-right of label (pulses on active tab) */}
+                        {index < HUD_TABS.length - 1 && (
                           <span
                             aria-hidden="true"
-                            className={`absolute -top-1.5 -right-2.5 hidden text-[9px] leading-none font-bold tabular-nums min-[860px]:inline-block ${
-                              isActive
-                                ? `text-[#00f0ff] ${
-                                    prefersReduced ? "" : "animate-pulse"
-                                  }`
-                                : isTargeted
-                                ? "text-[#19f0ff]"
-                                : "text-[#8a96b8]/70"
-                            }`}
-                          >
-                            {tab.hotkey}
-                          </span>
-                        </span>
-                      </a>
+                            className="h-3.5 w-[1px] shrink-0 -skew-x-[16deg] bg-[#8a96b8]/25"
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </nav>
+            </div>
 
-                      {/* Thin vertical divider between skewed tabs */}
-                      {index < HUD_TABS.length - 1 && (
-                        <span
-                          aria-hidden="true"
-                          className="h-4 w-[1px] shrink-0 -skew-x-[16deg] bg-[#8a96b8]/25"
-                        />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </nav>
-
-            {/* RIGHT: Decorative PING/FPS Readouts + SQUAD UP Parallelogram CTA (Desktop >= 860px) */}
-            <div className="hidden shrink-0 items-center gap-3 min-[860px]:flex">
-              {!isMini && (
-                <div
-                  aria-hidden="true"
-                  className="hidden items-center gap-3 border-r border-[#8a96b8]/25 pr-3 text-[10px] font-semibold tracking-wider uppercase min-[1024px]:flex"
-                >
-                  {/* Decorative PING + 4 Signal Bars (last blinking) */}
-                  <div className="flex items-center gap-1.5">
-                    <div className="flex items-end gap-[2px]">
-                      <span className="h-[5px] w-[3px] bg-[#19f0ff]" />
-                      <span className="h-[8px] w-[3px] bg-[#19f0ff]" />
-                      <span className="h-[11px] w-[3px] bg-[#19f0ff]" />
-                      <span className="h-[14px] w-[3px] animate-pulse bg-[#19f0ff] shadow-[0_0_6px_#19f0ff]" />
-                    </div>
+            {/* RIGHT ZONE: PING 22MS / FPS 144 + Mute + SQUAD UP */}
+            <div className="flex shrink-0 items-center gap-3">
+              {/* Telemetry Block */}
+              <div
+                aria-hidden="true"
+                className="hidden items-center gap-3 border-x border-[#8a96b8]/25 px-3 text-[10px] font-semibold tracking-wider uppercase whitespace-nowrap min-[1100px]:flex"
+              >
+                <div className="flex items-center gap-1.5 whitespace-nowrap">
+                  <div className="flex items-end gap-[2px]">
+                    <span className="h-[4px] w-[3px] bg-[#19f0ff]" />
+                    <span className="h-[7px] w-[3px] bg-[#19f0ff]" />
+                    <span className="h-[10px] w-[3px] bg-[#19f0ff]" />
+                    <span className="h-[13px] w-[3px] animate-pulse bg-[#19f0ff] shadow-[0_0_6px_#19f0ff]" />
+                  </div>
+                  <span className="hidden items-center gap-1 whitespace-nowrap min-[1180px]:inline-flex">
                     <span className="text-[#8a96b8]">PING</span>
                     <span className="font-bold text-[#19f0ff] tabular-nums">
                       {pingMs}ms
                     </span>
-                  </div>
-
-                  {/* Decorative FPS 144 */}
-                  <div className="flex items-center gap-1 border-l border-[#8a96b8]/25 pl-3">
-                    <span className="text-[#8a96b8]">FPS</span>
-                    <span className="font-bold text-[#eaf6ff] tabular-nums">
-                      144
-                    </span>
-                  </div>
+                  </span>
                 </div>
-              )}
 
-              {/* Mute / Unmute UI Tick Sound Toggle (Default OFF) */}
+                <div className="hidden items-center gap-1 whitespace-nowrap border-l border-[#8a96b8]/25 pl-3 min-[1180px]:flex">
+                  <span className="text-[#8a96b8]">FPS</span>
+                  <span className="font-bold text-[#eaf6ff] tabular-nums">
+                    144
+                  </span>
+                </div>
+              </div>
+
               <button
                 type="button"
                 onClick={toggleSound}
@@ -449,7 +491,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
                   soundEnabled ? "Mute UI sound effects" : "Unmute UI sound effects"
                 }
                 title={soundEnabled ? "SFX: ON" : "SFX: OFF"}
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center border border-[#00f0ff]/35 bg-[#070a18]/90 text-[#00f0ff] transition-colors hover:border-[#00f0ff] hover:bg-[#00f0ff]/12 focus-visible:ring-2 focus-visible:ring-[#00f0ff] focus-visible:outline-none"
+                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border border-[#00f0ff]/35 bg-[#070a18]/90 text-[#00f0ff] transition-colors hover:border-[#00f0ff] hover:bg-[#00f0ff]/12 focus-visible:ring-2 focus-visible:ring-[#00f0ff] focus-visible:outline-none"
               >
                 {soundEnabled ? (
                   <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -458,7 +500,6 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
                 )}
               </button>
 
-              {/* Slanted Parallelogram SQUAD UP CTA With Click Ripple */}
               <a
                 href="#squad-up"
                 onClick={(e) => {
@@ -468,7 +509,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
                   }
                   jumpToSection("squad-up");
                 }}
-                className="hud-parallelogram-cta hud-cta-pulse relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-r from-[#ff2e93] to-[#8b5cf6] px-5 py-2 text-xs font-bold tracking-[0.16em] uppercase text-[#ffffff] transition-transform hover:scale-[1.03] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#00f0ff] focus-visible:outline-none"
+                className="hud-parallelogram-cta hud-cta-pulse relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-r from-[#ff2e93] to-[#8b5cf6] px-4 py-2 text-[11px] font-bold tracking-[0.14em] uppercase whitespace-nowrap text-[#ffffff] transition-transform hover:scale-[1.03] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#00f0ff] focus-visible:outline-none sm:px-5"
               >
                 {!prefersReduced && (
                   <span
@@ -491,6 +532,44 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
           </div>
         </div>
       </div>
+
+      {/* Collapsible HUD Menu Drawer (< 900px) */}
+      {mobileMenuOpen && (
+        <nav
+          id="hud-mobile-drawer"
+          aria-label="Mobile sections"
+          className="mt-2 border border-[#19f0ff]/45 bg-[#070a18]/96 p-3 backdrop-blur-xl shadow-[0_14px_36px_rgba(0,0,0,0.8)] min-[900px]:hidden"
+          style={{ clipPath: CHAMFER_MENU_CLIP }}
+        >
+          <div className="grid grid-cols-2 gap-2">
+            {HUD_TABS.map((tab) => {
+              const isActive = mappedActiveId === tab.id;
+              return (
+                <a
+                  key={tab.id}
+                  href={`#${tab.id}`}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    jumpToSection(tab.id);
+                  }}
+                  className={`flex items-center justify-between gap-2 whitespace-nowrap border px-3 py-2 font-orbitron text-[11px] font-bold tracking-[0.14em] uppercase transition-colors ${
+                    isActive
+                      ? "border-[#19f0ff] bg-[#19f0ff]/14 text-[#19f0ff]"
+                      : "border-[#8a96b8]/25 bg-[#05060f] text-[#cbd5f5] hover:border-[#19f0ff]/55"
+                  }`}
+                  style={{ clipPath: CHAMFER_BTN_CLIP }}
+                >
+                  <span>{tab.label}</span>
+                  <span className="text-[9px] text-[#8a96b8] tabular-nums">
+                    0{tab.hotkey}
+                  </span>
+                </a>
+              );
+            })}
+          </div>
+        </nav>
+      )}
 
       {/* Thin XP Scroll Progress Bar Directly Under Navbar */}
       <div

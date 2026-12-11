@@ -13,7 +13,9 @@ import { playTacticalSfx } from "@/lib/sound";
 
 const GameContext = createContext(null);
 
-const ALT_SECTIONS = new Set(["profile", "rank-push", "career", "victory"]);
+export const BOOT_SEEN_KEY = "shubham_boot_seen";
+
+const ALT_SECTIONS = new Set(["profile", "rank-push", "board", "victory"]);
 
 export function GameProvider({ children }) {
   const [deployed, setDeployed] = useState(false);
@@ -28,10 +30,29 @@ export function GameProvider({ children }) {
   const [killFeed, setKillFeed] = useState([]);
   const [airstrikeAlert, setAirstrikeAlert] = useState(false);
   const [targetPracticeOpen, setTargetPracticeOpen] = useState(false);
+  const [resumeOpen, setResumeOpen] = useState(false);
   const [zoneTransitionKey, setZoneTransitionKey] = useState(0);
   const [radarPingKey, setRadarPingKey] = useState(0);
   const [timeSpentSeconds, setTimeSpentSeconds] = useState(0);
   const [avatarDocked, setAvatarDocked] = useState(false);
+  const [aboutPhotoUrl, setAboutPhotoUrl] = useState("/avatar.png");
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/profile-photo", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (active && data?.isCustom && data?.imageUrl) {
+          setAboutPhotoUrl(data.imageUrl);
+        }
+      })
+      .catch(() => {
+        // Keep default cartoon /avatar.png on transient error
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const firedEventsRef = useRef(new Set());
   const soundRef = useRef(false);
@@ -163,6 +184,13 @@ export function GameProvider({ children }) {
 
   const resetMatch = useCallback(() => {
     firedEventsRef.current.clear();
+    if (typeof window !== "undefined") {
+      try {
+        window.sessionStorage.removeItem(BOOT_SEEN_KEY);
+      } catch {
+        // Ignore sessionStorage restrictions
+      }
+    }
     setVisitedSections(["lobby"]);
     setCollectedSkills([]);
     setCheckedMissions([]);
@@ -203,6 +231,8 @@ export function GameProvider({ children }) {
           if (deployed) {
             if (id === "missions") {
               pushKillFeed("reached-missions", "entered", "Missions Zone");
+            } else if (id === "board") {
+              pushKillFeed("reached-board", "entered", "Squad Board");
             } else if (id === "rank-push") {
               pushKillFeed("reached-rank", "entered", "Rank Push");
             } else if (id === "squad-up") {
@@ -262,6 +292,8 @@ export function GameProvider({ children }) {
         triggerAirstrike,
         targetPracticeOpen,
         setTargetPracticeOpen,
+        resumeOpen,
+        setResumeOpen,
         resetMatch,
         scrollToTarget,
         lenisRef,
@@ -273,6 +305,8 @@ export function GameProvider({ children }) {
         aboutSlotRef,
         avatarDocked,
         setAvatarDocked,
+        aboutPhotoUrl,
+        setAboutPhotoUrl,
       }}
     >
       <div className={landingShake ? "tactical-shake" : undefined}>

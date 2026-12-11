@@ -343,7 +343,7 @@ export function SeasonPassSection({
     return (
       <section
         id="rank-push"
-        className="relative z-20 min-h-screen w-full bg-transparent py-20"
+        className="section-rhythm relative z-20 w-full overflow-hidden bg-transparent"
       />
     );
   }
@@ -357,7 +357,7 @@ export function SeasonPassSection({
       id="rank-push"
       ref={sectionRef}
       aria-labelledby="season-pass-heading"
-      className={`font-rajdhani relative z-20 flex min-h-screen w-full flex-col justify-center overflow-x-clip bg-transparent py-20 min-[1100px]:min-h-screen min-[1100px]:py-20 ${
+      className={`section-rhythm font-rajdhani relative z-20 flex w-full flex-col justify-center overflow-hidden bg-transparent ${
         isPaused ? "season-paused" : ""
       }`}
     >
@@ -606,7 +606,7 @@ export function SeasonPassSection({
 
           {/* RIGHT PODIUM STAGE (~58%) */}
           <div className="order-1 lg:order-2 lg:col-span-7">
-            <div ref={stageRef} className="relative border-b border-[#00f0ff]/35 pb-2 pt-32">
+            <div ref={stageRef} className="relative border-b border-[#00f0ff]/35 pb-2 pt-28">
               {/* MOTION 2: Quest Path Along Podium Tops + Gliding Orb */}
               {(questPaths.reachedD || questPaths.futureD) && (
                 <div

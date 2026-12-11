@@ -402,15 +402,25 @@ export function SkillReactorSection({
   const resumeTimerRef = useRef(null);
 
   useEffect(() => {
-    if (skillsData) return;
     let mounted = true;
-    getSkills().then((loaded) => {
-      if (mounted) setSkillsData(loaded);
-    });
+    fetch("/api/skills", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (mounted && data?.skills?.branches) {
+          setSkillsData(data.skills);
+        }
+      })
+      .catch(() => {
+        if (!skillsData) {
+          getSkills().then((loaded) => {
+            if (mounted) setSkillsData(loaded);
+          });
+        }
+      });
     return () => {
       mounted = false;
     };
-  }, [skillsData]);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 899px)");
@@ -809,7 +819,7 @@ export function SkillReactorSection({
     return (
       <section
         id="loot"
-        className="relative z-20 min-h-screen w-full bg-transparent py-20"
+        className="section-rhythm relative z-20 w-full bg-transparent"
       />
     );
   }
@@ -820,11 +830,9 @@ export function SkillReactorSection({
       ref={sectionRef}
       onClick={clearPin}
       aria-labelledby="reactor-heading"
-      className={`font-rajdhani relative z-20 flex min-h-screen w-full flex-col justify-center overflow-x-clip bg-transparent py-20 ${
-        viewMode === "orbit"
-          ? "min-[1100px]:h-screen min-[1100px]:min-h-[700px] min-[1100px]:py-10"
-          : "min-[1100px]:min-h-[720px] min-[1100px]:py-16"
-      } ${isPaused ? "reactor-paused" : ""}`}
+      className={`section-rhythm font-rajdhani relative z-20 flex w-full flex-col justify-center overflow-x-clip bg-transparent md:overflow-hidden ${
+        isPaused ? "reactor-paused" : ""
+      }`}
     >
       {/* Seamless 1px Cyan-to-Violet Boundary Divider Line */}
       <div

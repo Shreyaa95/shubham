@@ -1,10 +1,10 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Calendar, ChevronDown, Cpu, Shield, Target } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import { useGame } from "@/components/GameContext";
-import { CartoonGamerAvatar } from "@/components/CartoonGamerAvatar";
 import { SectionBackground } from "@/components/SectionBackground";
 
 // ============================================================================
@@ -31,8 +31,8 @@ export const ABOUT_CONFIG = {
     },
     {
       id: "guild",
-      label: "GUILD",
-      value: "SVIET, B.Tech CSD",
+      label: "GUILD // EDUCATION",
+      value: "SVIET (B.Tech CSD) · Guru Gobind Singh Public School",
       icon: "shield",
     },
     {
@@ -264,12 +264,9 @@ function BioText({ text, highlightWords }) {
   );
 }
 
-export function ProfileSection({
-  hasCustomAvatar = false,
-  customHeroCutout = "",
-}) {
+export function ProfileSection() {
   const prefersReduced = useReducedMotion();
-  const { aboutSlotRef, playSfx, scrollToTarget } = useGame();
+  const { aboutSlotRef, playSfx, scrollToTarget, aboutPhotoUrl } = useGame();
 
   const sectionRef = useRef(null);
   const [isFinePointer, setIsFinePointer] = useState(false);
@@ -336,7 +333,7 @@ export function ProfileSection({
       id="profile"
       ref={sectionRef}
       aria-labelledby="profile-heading"
-      className={`font-rajdhani relative z-20 flex min-h-screen w-full flex-col justify-center overflow-x-clip bg-transparent pt-24 pb-10 lg:h-screen lg:min-h-[700px] lg:pt-24 lg:pb-8 ${
+      className={`section-rhythm font-rajdhani relative z-20 flex w-full flex-col justify-center overflow-hidden bg-transparent ${
         isPaused ? "about-paused" : ""
       }`}
     >
@@ -434,10 +431,10 @@ export function ProfileSection({
                       "radial-gradient(ellipse 74% 78% at 50% 46%, #000000 58%, rgba(0, 0, 0, 0.55) 78%, transparent 98%)",
                   }}
                 >
-                  <CartoonGamerAvatar
-                    variant="character"
-                    hasCustomAvatar={hasCustomAvatar}
-                    customSrc={customHeroCutout}
+                  <Image
+                    src={aboutPhotoUrl || "/avatar.png"}
+                    alt="Shubham Kumar profile portrait"
+                    fill
                     sizes="(max-width: 900px) 260px, 380px"
                     className="h-full w-full object-contain object-bottom"
                   />

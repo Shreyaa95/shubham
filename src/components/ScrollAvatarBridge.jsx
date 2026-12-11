@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useGame } from "@/components/GameContext";
@@ -14,12 +15,16 @@ export function ScrollAvatarBridge({
   customHeroCutout = "",
 }) {
   const prefersReduced = useReducedMotion();
-  const { deployed, heroSlotRef, aboutSlotRef, setAvatarDocked } = useGame();
+  const { deployed, heroSlotRef, aboutSlotRef, setAvatarDocked, aboutPhotoUrl } =
+    useGame();
+  const hasCustomAboutPhoto = Boolean(aboutPhotoUrl && aboutPhotoUrl !== "/avatar.png");
 
   const fixedWrapperRef = useRef(null);
   const tiltWrapperRef = useRef(null);
   const foilRef = useRef(null);
   const trailRef = useRef(null);
+  const heroLayerRef = useRef(null);
+  const aboutLayerRef = useRef(null);
   const rafPendingRef = useRef(false);
   const lastDockedRef = useRef(false);
   const progressRef = useRef(0);
@@ -99,6 +104,17 @@ export function ScrollAvatarBridge({
     const holoOpacity =
       progress >= 0.72 ? Math.min(1, (progress - 0.72) / 0.26) : 0;
     fixedEl.style.setProperty("--holo-opacity", holoOpacity.toFixed(3));
+
+    // Smoothly crossfade only when a custom Admin About photo override is active
+    const morph = hasCustomAboutPhoto
+      ? Math.min(1, Math.max(0, (progress - 0.52) / 0.42))
+      : 0;
+    if (heroLayerRef.current) {
+      heroLayerRef.current.style.opacity = (1 - morph).toFixed(3);
+    }
+    if (aboutLayerRef.current) {
+      aboutLayerRef.current.style.opacity = morph.toFixed(3);
+    }
 
     const isDocked = progress >= 0.98;
     if (isDocked !== lastDockedRef.current) {
@@ -262,15 +278,46 @@ export function ScrollAvatarBridge({
                   "radial-gradient(ellipse 74% 78% at 50% 46%, #000000 58%, rgba(0, 0, 0, 0.55) 78%, transparent 98%)",
               }}
             >
-              <CartoonGamerAvatar
-                variant="character"
-                hasCustomAvatar={hasCustomAvatar}
-                customSrc={customHeroCutout}
-                sizes="(max-width: 1024px) 340px, 520px"
-                preload={true}
-                onLoad={scheduleMeasure}
-                className="h-full w-full object-contain object-bottom"
-              />
+              <div
+                ref={heroLayerRef}
+                className="relative h-full w-full"
+                style={{ opacity: 1 }}
+              >
+                <CartoonGamerAvatar
+                  variant="character"
+                  hasCustomAvatar={hasCustomAvatar}
+                  customSrc={customHeroCutout}
+                  sizes="(max-width: 1024px) 340px, 520px"
+                  preload={true}
+                  onLoad={scheduleMeasure}
+                  className="h-full w-full object-contain object-bottom"
+                />
+              </div>
+
+              {hasCustomAboutPhoto && (
+                <div
+                  ref={aboutLayerRef}
+                  className="pointer-events-none absolute inset-0 overflow-hidden"
+                  style={{ opacity: 0 }}
+                >
+                  <Image
+                    src={aboutPhotoUrl}
+                    alt="Shubham Kumar profile portrait"
+                    fill
+                    sizes="(max-width: 1024px) 340px, 440px"
+                    className="h-full w-full object-cover object-[50%_18%] contrast-[1.06] saturate-[1.08]"
+                  />
+                  {/* Subtle stylized rim lighting tint to harmonize with 3D hologram pod */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        "radial-gradient(circle at 22% 35%, rgba(0, 240, 255, 0.16), transparent 52%), radial-gradient(circle at 80% 45%, rgba(139, 92, 246, 0.18), transparent 54%)",
+                    }}
+                  />
+                </div>
+              )}
 
               {/* Subtle Holographic Foil Shine Over Avatar in Hero */}
               <div

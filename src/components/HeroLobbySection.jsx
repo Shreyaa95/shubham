@@ -53,7 +53,7 @@ function TypingRoleLoop({ roles, reducedMotion }) {
   const shown = reducedMotion ? roles[0] : currentRole.slice(0, charCount);
 
   return (
-    <div className="mt-4 flex min-h-[2.25rem] items-center justify-center gap-2 font-mono text-lg font-bold tracking-[0.12em] uppercase sm:text-xl lg:justify-start lg:text-2xl">
+    <div className="mt-3.5 flex min-h-[2.4rem] items-center justify-center gap-2 font-mono text-xl font-bold tracking-[0.12em] uppercase sm:text-2xl min-[1100px]:text-[28px] min-[1600px]:text-[30px] lg:justify-start">
       <span aria-hidden="true" className="text-[#ff2e88]">
         &gt;
       </span>
@@ -124,8 +124,14 @@ export function HeroLobbySection({
   customHeroCutout = "",
 }) {
   const prefersReduced = useReducedMotion();
-  const { deployed, playSfx, scrollToTarget, triggerAirstrike, heroSlotRef } =
-    useGame();
+  const {
+    deployed,
+    playSfx,
+    scrollToTarget,
+    triggerAirstrike,
+    heroSlotRef,
+    setResumeOpen,
+  } = useGame();
   const sectionRef = useRef(null);
 
   const [glitching, setGlitching] = useState(false);
@@ -235,9 +241,6 @@ export function HeroLobbySection({
     }
   };
 
-  const resumeHref = siteData.links.resume || "#";
-  const hasExternalResume = resumeHref !== "#";
-
   const staggerMotion = (index) => {
     if (prefersReduced) {
       return {
@@ -264,7 +267,7 @@ export function HeroLobbySection({
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative flex min-h-screen flex-col justify-center overflow-x-clip bg-transparent pt-[124px] pb-24 text-[#eaf6ff] lg:pb-10"
+      className="section-rhythm relative flex flex-col justify-center overflow-hidden bg-transparent !pt-[104px] text-[#eaf6ff] md:!pt-[120px]"
       style={{
         "--px": "0",
         "--py": "0",
@@ -296,8 +299,8 @@ export function HeroLobbySection({
         }}
       />
 
-      {/* Main Two-Column Content */}
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-5 sm:px-8 lg:grid-cols-12 lg:gap-6">
+      {/* Main Two-Column Content (extra left padding at >=1100px keeps >=64px clear of SocialRail) */}
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 px-6 min-[1100px]:pl-[112px] min-[1100px]:pr-8 min-[1440px]:pl-[96px] lg:grid-cols-12 lg:gap-6">
         {/* LEFT COLUMN */}
         <div className="order-2 flex flex-col items-center text-center lg:order-1 lg:col-span-6 lg:items-start lg:text-left">
           {/* 1. Angular Tag */}
@@ -306,14 +309,14 @@ export function HeroLobbySection({
             className="clip-tactical-sm inline-flex items-center gap-2.5 border border-[#19f0ff]/45 bg-[#090d26]/90 px-3.5 py-1.5 backdrop-blur-md"
           >
             <span className="h-2 w-2 animate-pulse rounded-full bg-[#19f0ff] shadow-[0_0_8px_#19f0ff]" />
-            <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#19f0ff]">
+            <span className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#19f0ff] sm:text-[12px]">
               SERVER ONLINE {"//"} DROP ZONE: PORTFOLIO
             </span>
           </motion.div>
 
           {/* 2 & 3. HI, I'M + Huge Skewed Decode + 4s Glitch SHUBHAM */}
-          <motion.div {...staggerMotion(1)} className="mt-5">
-            <p className="text-xs font-bold tracking-[0.34em] uppercase text-[#8a96b8] sm:text-sm">
+          <motion.div {...staggerMotion(1)} className="mt-4">
+            <p className="text-[13px] font-bold tracking-[0.34em] uppercase text-[#8a96b8] sm:text-[14px]">
               HI, I&apos;M
             </p>
 
@@ -328,10 +331,7 @@ export function HeroLobbySection({
               className="relative mt-1 inline-block cursor-pointer text-center focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none lg:text-left"
               aria-label="Shubham — hover to replay decode, click 3 times for shockwave easter egg"
             >
-              <h1
-                className="font-display relative -skew-x-[8deg] leading-[0.88] font-bold tracking-[0.04em] uppercase"
-                style={{ fontSize: "clamp(3.6rem, 10vw, 8.4rem)" }}
-              >
+              <h1 className="font-display relative -skew-x-[8deg] text-[clamp(54px,6.2vw,76px)] leading-[0.88] font-bold tracking-[0.04em] whitespace-nowrap uppercase min-[1100px]:text-[clamp(84px,6.3vw,92px)] min-[1600px]:text-[clamp(96px,5.3vw,104px)]">
                 <DecodedHeroName
                   text={siteData.brand}
                   trigger={decodeTrigger}
@@ -371,7 +371,7 @@ export function HeroLobbySection({
           {/* 5. Subtitle */}
           <motion.p
             {...staggerMotion(3)}
-            className="mt-4 max-w-xl text-base leading-relaxed font-medium text-[#8a96b8] sm:text-lg"
+            className="mt-3.5 max-w-[520px] text-[15px] leading-[1.6] font-medium text-[#8a96b8] sm:text-[17px]"
           >
             {siteData.hero.subtitle}
           </motion.p>
@@ -379,7 +379,7 @@ export function HeroLobbySection({
           {/* 6. Buttons (Magnetic pull on desktop fine-pointer + shine/glitch) */}
           <motion.div
             {...staggerMotion(4)}
-            className="mt-7 flex flex-wrap items-center justify-center gap-4 lg:justify-start"
+            className="mt-6 flex flex-wrap items-center justify-center gap-4 lg:justify-start"
           >
             <a
               href="#missions"
@@ -390,7 +390,7 @@ export function HeroLobbySection({
                 playSfx("tick");
                 scrollToTarget("#missions");
               }}
-              className="hud-parallelogram-cta relative inline-flex cursor-pointer items-center justify-center overflow-hidden bg-gradient-to-r from-[#ff2e88] to-[#7a3cff] px-7 py-3.5 text-xs font-bold tracking-[0.18em] uppercase text-[#ffffff] shadow-[0_0_26px_rgba(255,46,136,0.45)] transition-[transform,filter] duration-150 hover:scale-[1.03] hover:brightness-110 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none sm:text-sm"
+              className="hud-parallelogram-cta relative inline-flex cursor-pointer items-center justify-center overflow-hidden bg-gradient-to-r from-[#ff2e88] to-[#7a3cff] px-6 py-3 text-[13px] font-bold tracking-[0.18em] uppercase text-[#ffffff] shadow-[0_0_26px_rgba(255,46,136,0.45)] transition-[transform,filter] duration-150 hover:scale-[1.03] hover:brightness-110 active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none sm:text-[14px]"
             >
               {!prefersReduced && (
                 <span
@@ -401,29 +401,30 @@ export function HeroLobbySection({
               <span className="relative z-10">{siteData.hero.primaryCta}</span>
             </a>
 
-            <a
-              href={resumeHref}
+            <button
+              type="button"
               onMouseMove={handleMagneticMove}
               onMouseLeave={handleMagneticLeave}
-              onClick={() => playSfx("tick")}
-              target={hasExternalResume ? "_blank" : undefined}
-              rel={hasExternalResume ? "noopener noreferrer" : undefined}
-              className="clip-tactical-sm hero-btn-glitch inline-flex items-center gap-2 border border-[#19f0ff] bg-[#05060f]/75 px-6 py-3.5 text-xs font-bold tracking-[0.16em] uppercase text-[#19f0ff] transition-all duration-150 hover:bg-[#19f0ff] hover:text-[#05060f] hover:shadow-[0_0_24px_rgba(25,240,255,0.6)] focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none sm:text-sm"
+              onClick={() => {
+                playSfx("pickup");
+                setResumeOpen(true);
+              }}
+              className="clip-tactical-sm hero-btn-glitch inline-flex cursor-pointer items-center gap-2 border border-[#19f0ff] bg-[#05060f]/75 px-5 py-3 text-[13px] font-bold tracking-[0.16em] uppercase text-[#19f0ff] transition-all duration-150 hover:bg-[#19f0ff] hover:text-[#05060f] hover:shadow-[0_0_24px_rgba(25,240,255,0.6)] focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none sm:text-[14px]"
             >
               <FileText className="h-4 w-4" />
               <span>{siteData.hero.resumeCta}</span>
-            </a>
+            </button>
           </motion.div>
 
           {/* 7. Three Angular Info Chips */}
           <motion.div
             {...staggerMotion(5)}
-            className="mt-7 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start"
+            className="mt-6 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start"
           >
             {INFO_CHIPS.map((chip) => (
               <span
                 key={chip}
-                className="clip-tactical-sm border border-[#7a3cff]/40 bg-[rgba(15,19,46,0.85)] px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase text-[#eaf6ff]"
+                className="clip-tactical-sm border border-[#7a3cff]/40 bg-[rgba(15,19,46,0.85)] px-3 py-1.5 text-[11px] font-semibold tracking-wider uppercase text-[#eaf6ff] sm:text-[12px]"
               >
                 {chip}
               </span>

@@ -64,6 +64,14 @@ export function playTacticalSfx(kind) {
       case "hit":
         playSynth(1200, 380, 0.08, "sawtooth", 0.05);
         break;
+      case "bootBlip":
+        playSynth(1080, 1420, 0.055, "sine", 0.032);
+        break;
+      case "bootStart":
+        playSynth(523.25, 523.25, 0.09, "triangle", 0.045, 0);
+        playSynth(659.25, 659.25, 0.1, "triangle", 0.045, 0.08);
+        playSynth(783.99, 1046.5, 0.24, "triangle", 0.055, 0.16);
+        break;
       default:
         playSynth(780, 540, 0.05, "sine", 0.035);
     }

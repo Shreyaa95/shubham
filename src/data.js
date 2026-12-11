@@ -18,19 +18,21 @@ export const siteData = {
   logo: AVATAR_PATH,
   logoAlt: "Shubham tactical cartoon avatar",
 
-  name: "Shubham",
+  name: "Shubham Kumar",
   brand: "SHUBHAM",
   tagline: "AI/ML Learner | Python | Machine Learning",
   roleBadge: "AI/ML Learner",
 
-  email: "shreyagautam780@gmail.com",
-  phone: "9896229970",
+  email: "shubhamm1811@gmail.com",
+  phone: "+91 7480 852 223",
 
-  // Replace "#" placeholders with your actual GitHub, LinkedIn, and Resume URLs
+  // Replace "#" placeholders with your actual GitHub profile URL
   links: {
-    github: "#",
-    linkedin: "#",
-    resume: "#",
+    github: "https://github.com/shubham-1811",
+    linkedin:
+      "https://www.linkedin.com/in/shubham-kumar-a76348328?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    whatsapp: "https://wa.me/917480852223",
+    resume: "/resume.pdf",
   },
 
   player: {
@@ -60,7 +62,7 @@ export const siteData = {
     { id: "loot", label: "LOOT", location: "SKILL LOOT ZONE", href: "#loot" },
     { id: "rank-push", label: "RANK PUSH", location: "RANK PROGRESSION", href: "#rank-push" },
     { id: "missions", label: "MISSIONS", location: "MISSION SELECT", href: "#missions" },
-    { id: "career", label: "CAREER", location: "MATCH HISTORY", href: "#career" },
+    { id: "board", label: "BOARD", location: "SQUAD BOARD", href: "#board" },
     { id: "squad-up", label: "SQUAD UP", location: "SQUAD LOBBY", href: "#squad-up" },
   ],
 
@@ -112,7 +114,7 @@ export const siteData = {
     headlineAccent: "ONE MATCH AT A TIME.",
     text: "Computer Science and Design student with foundational knowledge of Python programming, Machine Learning, Data Analysis and Statistics. Familiar with commonly used Python libraries and basic supervised and unsupervised learning algorithms. Interested in developing practical machine learning solutions, strengthening technical knowledge, and exploring real-world applications of AI.",
     cardPlate: {
-      playerLabel: "PLAYER 01 / SHUBHAM",
+      playerLabel: "PLAYER 01 / SHUBHAM KUMAR",
       level: "LVL 07",
       rank: "GOLD III",
     },
@@ -131,7 +133,7 @@ export const siteData = {
     achievements: [
       "Delta Batch · Apna College",
       "lexUnveil · Hackathon",
-      "Class X 95% · XII 83%",
+      "Guru Gobind Singh Public School · X 95% · XII 83%",
     ],
   },
 
@@ -460,49 +462,6 @@ export const siteData = {
     },
   ],
 
-  careerHistory: [
-    {
-      id: "sviet-btech",
-      type: "Education",
-      period: "2024 – 2028",
-      badge: "IN PROGRESS",
-      title: "B.Tech in Computer Science and Design (CSD)",
-      organization: "Swami Vivekanand Institute of Engineering and Technology (SVIET)",
-      detail: "Expected graduation: 2028",
-      isMedal: false,
-    },
-    {
-      id: "class-xii",
-      type: "Education",
-      period: "Class XII",
-      badge: "COMPLETED",
-      title: "Higher Secondary (Class XII)",
-      organization: "Score: 83%",
-      detail: "Academic Milestone",
-      isMedal: false,
-    },
-    {
-      id: "class-x",
-      type: "Education",
-      period: "Class X",
-      badge: "COMPLETED",
-      title: "Secondary School (Class X)",
-      organization: "Score: 95%",
-      detail: "Academic Milestone",
-      isMedal: false,
-    },
-    {
-      id: "delta-batch",
-      type: "Certification",
-      period: "Certification",
-      badge: "VICTORY",
-      title: "Delta Batch",
-      organization: "Apna College",
-      detail: "Certification Medal",
-      isMedal: true,
-    },
-  ],
-
   contact: {
     heading: "SQUAD UP?",
     subHeading: "Let's build something meaningful.",
@@ -510,6 +469,6 @@ export const siteData = {
   },
 
   footer: {
-    copyright: "© 2026 Shubham. All rights reserved.",
+    copyright: "© 2026 Shubham Kumar. All rights reserved.",
   },
 };

@@ -631,7 +631,7 @@ textarea:focus-visible {
 }
 
 /* =========================================================
-   MISSIONS LOADOUT CARDS & CAREER CHARGE PULSE
+   MISSIONS LOADOUT & SELECT SCREEN ANIMATIONS
    ========================================================= */
 
 @keyframes missions-conic-spin-kf {
@@ -830,27 +830,6 @@ textarea:focus-visible {
   animation: skills-view-wipe-kf 260ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
 }
 
-@keyframes match-line-pulse-kf {
-  0% {
-    transform: translateY(-24%);
-    opacity: 0;
-  }
-  18% {
-    opacity: 1;
-  }
-  82% {
-    opacity: 0.95;
-  }
-  100% {
-    transform: translateY(380%);
-    opacity: 0;
-  }
-}
-
-.match-line-pulse {
-  animation: match-line-pulse-kf 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
 .aaa-panel-hover {
   transition:
     transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
@@ -992,6 +971,121 @@ textarea:focus-visible {
   animation: tactical-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
 }
 
+@keyframes board-burst-kf {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--bx, 0px), var(--by, -28px), 0) scale(0.2);
+    opacity: 0;
+  }
+}
+
+.board-burst-particle {
+  animation: board-burst-kf 720ms cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
+}
+
+@keyframes board-marquee-kf {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.board-marquee-track {
+  animation: board-marquee-kf 34s linear infinite;
+}
+
+.board-marquee-track:hover {
+  animation-play-state: paused;
+}
+
+@keyframes squad-glitch-shake-kf {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-5px, 0, 0);
+  }
+  45% {
+    transform: translate3d(5px, 0, 0);
+  }
+  70% {
+    transform: translate3d(-3px, 0, 0);
+  }
+  88% {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+.squad-glitch-shake {
+  animation: squad-glitch-shake-kf 280ms steps(2, end) 1;
+}
+
+@keyframes squad-panel-flash-kf {
+  0% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.squad-panel-flash {
+  animation: squad-panel-flash-kf 450ms ease-out 1 forwards;
+}
+
+@keyframes victory-confetti-burst-kf {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.9) rotate(0deg);
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(var(--vcx, 0px), var(--vcy, -80px), 0) scale(0.35) rotate(var(--vrot, 140deg));
+    opacity: 0;
+  }
+}
+
+.victory-confetti-burst {
+  animation: victory-confetti-burst-kf 1300ms cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
+}
+
+@keyframes victory-aurora-kf {
+  0%,
+  100% {
+    transform: translate3d(-4%, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(4%, -3%, 0) scale(1.06);
+    opacity: 0.65;
+  }
+}
+
+.victory-aurora-drift {
+  animation: victory-aurora-kf 12s ease-in-out infinite;
+}
+
+@keyframes konami-rainbow-kf {
+  0% {
+    filter: hue-rotate(0deg);
+  }
+  100% {
+    filter: hue-rotate(360deg);
+  }
+}
+
+.konami-rainbow-active {
+  animation: konami-rainbow-kf 2.4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hud-neon-edge,
   .hud-comet-streak,
@@ -1032,7 +1126,24 @@ textarea:focus-visible {
   .missions-stamp-slam,
   .missions-crt-flicker,
   .missions-repo-pulse,
-  .match-line-pulse,
+  .board-burst-particle,
+  .board-marquee-track,
+  .squad-glitch-shake,
+  .squad-panel-flash,
+  .victory-confetti-burst,
+  .victory-aurora-drift,
+  .konami-rainbow-active,
+  .boot-scanline-sweep,
+  .boot-crt-flicker,
+  .boot-ring-spin,
+  .boot-hex-draw,
+  .boot-avatar-pop,
+  .boot-ready-slam,
+  .boot-iris-open,
+  .boot-iris-ring,
+  .boot-aurora-float,
+  .social-rail-idle-breathe,
+  .social-rail-line-pulse,
   .shine-sweep,
   .tactical-shake,
   .legendary-holo-border {
@@ -1041,4 +1152,219 @@ textarea:focus-visible {
   .velocity-skew {
     transform: none !important;
   }
+}
+
+/* Unified Section Vertical Rhythm (prevents min-h-screen / stacked dead zones) */
+.section-rhythm {
+  padding-block: 28px;
+}
+
+@media (min-width: 768px) {
+  .section-rhythm {
+    padding-block: clamp(64px, 6vw, 96px);
+  }
+}
+
+/* =========================================================
+   AAA GAME BOOT INTRO SEQUENCE ANIMATIONS (transform/opacity)
+   ========================================================= */
+
+@keyframes boot-scanline-sweep {
+  0% {
+    transform: translate3d(0, -8vh, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  88% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate3d(0, 108vh, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes boot-crt-flicker {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  32% {
+    opacity: 0.42;
+  }
+  52% {
+    opacity: 1;
+  }
+  68% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes boot-ring-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes boot-hex-draw {
+  0% {
+    stroke-dashoffset: 132;
+    opacity: 0.25;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes boot-avatar-pop {
+  0% {
+    transform: scale(0.72);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes boot-ready-slam {
+  0% {
+    transform: scale(1.36);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(0.96);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes boot-iris-open {
+  0% {
+    transform: scale(0);
+  }
+  100% {
+    transform: scale(4.8);
+  }
+}
+
+@keyframes boot-iris-ring {
+  0% {
+    transform: scale(0.06);
+    opacity: 0.95;
+  }
+  70% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+}
+
+@keyframes boot-aurora-float {
+  0%,
+  100% {
+    transform: translate3d(-3%, -2%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, 2%, 0) scale(1.06);
+  }
+}
+
+.boot-scanline-sweep {
+  animation: boot-scanline-sweep 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.boot-crt-flicker {
+  animation: boot-crt-flicker 0.55s ease-out forwards;
+}
+
+.boot-ring-spin {
+  animation: boot-ring-spin 11s linear infinite;
+}
+
+.boot-hex-draw {
+  stroke-dasharray: 132;
+  stroke-dashoffset: 132;
+  animation: boot-hex-draw 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.boot-avatar-pop {
+  animation: boot-avatar-pop 0.34s cubic-bezier(0.22, 1.25, 0.36, 1) forwards;
+}
+
+.boot-ready-slam {
+  animation: boot-ready-slam 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.boot-iris-open {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: boot-iris-open 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.boot-iris-ring {
+  animation: boot-iris-ring 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.boot-aurora-float {
+  animation: boot-aurora-float 8s ease-in-out infinite;
+}
+
+/* =========================================================
+   LEFT VERTICAL SOCIAL RAIL HUD ANIMATIONS
+   ========================================================= */
+
+@keyframes social-rail-idle-breathe {
+  0%,
+  100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes social-rail-line-pulse {
+  0% {
+    transform: translate3d(0, -18px, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(0, 72px, 0);
+    opacity: 0;
+  }
+}
+
+.social-rail-idle-breathe {
+  animation: social-rail-idle-breathe 3.6s ease-in-out infinite;
+}
+
+.social-rail-line-pulse {
+  animation: social-rail-line-pulse 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }

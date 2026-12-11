@@ -10,16 +10,18 @@ import { TacticalCursor } from "@/components/TacticalCursor";
 import { ZoneTransitionOverlay } from "@/components/ZoneTransitionOverlay";
 import { DropInIntro } from "@/components/DropInIntro";
 import { CommandDeckNavbar } from "@/components/CommandDeckNavbar";
+import { SocialRail } from "@/components/SocialRail";
 import { ScrollAvatarBridge } from "@/components/ScrollAvatarBridge";
 import { HeroLobbySection } from "@/components/HeroLobbySection";
 import { ProfileSection } from "@/components/ProfileSection";
 import { SkillReactorSection } from "@/components/SkillReactorSection";
 import { SeasonPassSection } from "@/components/SeasonPassSection";
 import { MissionsSection } from "@/components/MissionsSection";
-import { MatchHistorySection } from "@/components/MatchHistorySection";
+import { SquadBoardSection } from "@/components/SquadBoardSection";
 import { SquadUpSection } from "@/components/SquadUpSection";
 import { VictoryFooter } from "@/components/VictoryFooter";
 import { TargetPracticeModal } from "@/components/TargetPracticeModal";
+import { ResumeDossierModal } from "@/components/ResumeDossierModal";
 
 function resolvePublicAsset(assetPath) {
   if (!assetPath || typeof assetPath !== "string") return false;
@@ -41,8 +43,9 @@ export default async function HomePage() {
       <TacticalBackdrop />
       <TacticalCursor />
       <ZoneTransitionOverlay />
-      <DropInIntro />
+      <DropInIntro hasCustomAvatar={hasCustomAvatar} />
       <CommandDeckNavbar hasCustomAvatar={hasCustomAvatar} />
+      <SocialRail />
       <ScrollAvatarBridge
         hasCustomAvatar={hasCustomAvatar}
         customHeroCutout={hasHeroCutout ? HERO_CUTOUT_PHOTO : ""}
@@ -65,11 +68,12 @@ export default async function HomePage() {
           hasCustomAvatar={hasCustomAvatar}
         />
         <MissionsSection />
-        <MatchHistorySection />
-        <SquadUpSection />
+        <SquadBoardSection />
+        <SquadUpSection hasCustomAvatar={hasCustomAvatar} />
       </main>
       <VictoryFooter />
       <TargetPracticeModal />
+      <ResumeDossierModal />
     </>
   );
 }

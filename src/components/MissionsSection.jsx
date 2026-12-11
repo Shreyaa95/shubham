@@ -19,6 +19,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { siteData } from "@/data";
+import { mapFallbackMissions } from "@/lib/missionsData";
 import { ClipRevealHeading, ScrambleText } from "@/components/TacticalPrimitives";
 import { GitHubIcon } from "@/components/SocialIcons";
 import { useGame } from "@/components/GameContext";
@@ -119,15 +120,35 @@ export function MissionsSection() {
   const bgWordRef = useRef(null);
   const previewStageRef = useRef(null);
 
-  const projects = siteData.projects;
+  const [projects, setProjects] = useState(() => mapFallbackMissions());
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [switchTick, setSwitchTick] = useState(0);
   const [entered, setEntered] = useState(false);
   const [xpFloated, setXpFloated] = useState(false);
   const [isFinePointer, setIsFinePointer] = useState(false);
   const [isDesktop, setIsDesktop] = useState(true);
+  const [imgLoadedUrl, setImgLoadedUrl] = useState("");
 
-  const selectedMission = projects[selectedIndex] || projects[0];
+  useEffect(() => {
+    let active = true;
+    fetch("/api/missions", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active || !Array.isArray(data?.missions) || data.missions.length === 0) {
+          return;
+        }
+        setProjects(data.missions);
+        setSelectedIndex(0);
+      })
+      .catch(() => {
+        // Keep fallback missions gracefully on network failure
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const selectedMission = projects[selectedIndex] || projects[0] || siteData.projects[0];
   const dark = isSectionDark("missions");
 
   useEffect(() => {
@@ -271,7 +292,18 @@ export function MissionsSection() {
 
   const liveHref =
     selectedMission.liveUrl || "https://nyayatech-frontend.vercel.app/";
-  const repoHref = selectedMission.githubUrl || "#";
+  const liveHost = (() => {
+    try {
+      return new URL(liveHref).hostname;
+    } catch {
+      return "live-deployment";
+    }
+  })();
+  const previewSrc =
+    selectedMission.previewImage || "/images/lexunveil-preview.png";
+  const isRemotePreview = previewSrc.startsWith("http");
+  const isPreviewLoaded = !isRemotePreview || imgLoadedUrl === previewSrc;
+  const repoHref = selectedMission.githubUrl || selectedMission.repoUrl || "#";
   const hasExternalRepo = Boolean(repoHref && repoHref !== "#");
   const hasMobileShot = Boolean(selectedMission.mobilePreviewImage);
 
@@ -283,7 +315,7 @@ export function MissionsSection() {
       style={{ "--spot-x": "55%", "--spot-y": "45%" }}
       className={`${getZoneClass(
         "missions"
-      )} relative overflow-hidden py-16 transition-colors duration-500 sm:py-24`}
+      )} section-rhythm relative overflow-hidden transition-colors duration-500`}
     >
       {/* Monochrome Tactical Map Grid */}
       <div
@@ -377,7 +409,9 @@ export function MissionsSection() {
               const isSelected = idx === selectedIndex;
               const isLiveSlot = !proj.locked;
               const numLabel = `0${idx + 1}`;
-              const shortTitle = isLiveSlot ? "LEXUNVEIL" : "CLASSIFIED";
+              const shortTitle = isLiveSlot
+                ? String(proj.title || "MISSION").toUpperCase()
+                : "CLASSIFIED";
 
               return (
                 <button
@@ -616,25 +650,31 @@ export function MissionsSection() {
                                 </div>
                                 <span className="inline-flex min-w-0 items-center gap-1.5 truncate border border-white/10 bg-[#05060f] px-2.5 py-0.5 font-mono text-[10px] text-[#cbd5f5]">
                                   <Globe className="h-2.5 w-2.5 shrink-0 text-[#00f0ff]" aria-hidden="true" />
-                                  <span className="truncate">nyayatech-frontend.vercel.app</span>
+                                  <span className="truncate">{liveHost}</span>
                                 </span>
                                 <span className="font-orbitron shrink-0 text-[9px] font-bold tracking-wider text-[#19f5b0]">
                                   LIVE
                                 </span>
                               </div>
 
-                              {/* Screenshot Canvas + Dark Edge Blend + Subtle Scanlines */}
+                              {/* Screenshot Canvas + Skeleton Placeholder + Dark Edge Blend */}
                               <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#05060f]">
+                                {!isPreviewLoaded && (
+                                  <div
+                                    aria-hidden="true"
+                                    className="absolute inset-0 animate-pulse bg-gradient-to-br from-[#0b112b] via-[#131b3f] to-[#080c1e]"
+                                  />
+                                )}
                                 <Image
-                                  src={
-                                    selectedMission.previewImage ||
-                                    "/images/lexunveil-preview.png"
-                                  }
-                                  alt="LexUnveil desktop live preview"
+                                  src={previewSrc}
+                                  alt={`${selectedMission.title} live preview`}
                                   width={1440}
                                   height={900}
                                   sizes="(max-width: 1280px) 92vw, 540px"
-                                  className="h-full w-full object-cover object-top brightness-90 contrast-105 transition-transform duration-700 group-hover/frame:scale-[1.03]"
+                                  onLoad={() => setImgLoadedUrl(previewSrc)}
+                                  className={`h-full w-full object-cover object-top brightness-90 contrast-105 transition-all duration-700 group-hover/frame:scale-[1.03] ${
+                                    isPreviewLoaded ? "opacity-100" : "opacity-0"
+                                  }`}
                                 />
 
                                 {/* Dark Gradient Overlay Blending White Page Edges Into Dark Theme */}
@@ -745,10 +785,10 @@ export function MissionsSection() {
 
                           {/* Big Title With Cyan->Violet Gradient Fill & Hover Glitch */}
                           <h3 className="missions-title-glitch font-display mt-4 bg-gradient-to-r from-[#00f0ff] via-[#bae6fd] to-[#8b5cf6] bg-clip-text text-4xl font-extrabold tracking-wider uppercase italic text-transparent sm:text-5xl">
-                            LEXUNVEIL
+                            {selectedMission.title}
                           </h3>
                           <p className="font-orbitron mt-1 text-xs font-bold tracking-[0.22em] text-[#00f0ff] uppercase">
-                            LEGAL DOCUMENT PLATFORM
+                            {selectedMission.subtitle || "FEATURED MISSION"}
                           </p>
 
                           {/* Clean 2-line Description */}
