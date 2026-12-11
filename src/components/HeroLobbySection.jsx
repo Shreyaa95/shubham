@@ -104,17 +104,8 @@ function DecodedHeroName({ text, trigger, reducedMotion }) {
   const shown = reducedMotion ? text : display;
 
   return (
-    <span className="relative inline-block">
-      <span className="invisible" aria-hidden="true">
-        {text}
-      </span>
-      <span
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-[#ffffff] via-[#cceeff] to-[#7a3cff] bg-clip-text text-transparent drop-shadow-[0_0_26px_rgba(122,60,255,0.45)]"
-      >
-        {shown}
-      </span>
-      <span className="sr-only">{text}</span>
+    <span className="inline-block bg-gradient-to-b from-[#ffffff] via-[#cceeff] to-[#7a3cff] bg-clip-text text-transparent drop-shadow-[0_0_26px_rgba(122,60,255,0.45)]">
+      {shown}
     </span>
   );
 }
@@ -122,6 +113,7 @@ function DecodedHeroName({ text, trigger, reducedMotion }) {
 export function HeroLobbySection({
   hasCustomAvatar = false,
   customHeroCutout = "",
+  hasResume = false,
 }) {
   const prefersReduced = useReducedMotion();
   const {
@@ -130,7 +122,6 @@ export function HeroLobbySection({
     scrollToTarget,
     triggerAirstrike,
     heroSlotRef,
-    setResumeOpen,
   } = useGame();
   const sectionRef = useRef(null);
 
@@ -320,44 +311,30 @@ export function HeroLobbySection({
               HI, I&apos;M
             </p>
 
-            <button
-              type="button"
-              onClick={handleTitleClick}
-              onMouseEnter={() => {
-                if (!prefersReduced) {
-                  setDecodeTrigger((n) => n + 1);
-                }
-              }}
-              className="relative mt-1 inline-block cursor-pointer text-center focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none lg:text-left"
-              aria-label="Shubham — hover to replay decode, click 3 times for shockwave easter egg"
+            <h1
+              data-text={siteData.brand}
+              className={`hero-glitch-text font-display relative mt-1 inline-block -skew-x-[8deg] text-[clamp(54px,6.2vw,76px)] leading-[0.88] font-bold tracking-[0.04em] whitespace-nowrap uppercase min-[1100px]:text-[clamp(84px,6.3vw,92px)] min-[1600px]:text-[clamp(96px,5.3vw,104px)] ${
+                !prefersReduced && glitching ? "hero-glitch-active" : ""
+              }`}
             >
-              <h1 className="font-display relative -skew-x-[8deg] text-[clamp(54px,6.2vw,76px)] leading-[0.88] font-bold tracking-[0.04em] whitespace-nowrap uppercase min-[1100px]:text-[clamp(84px,6.3vw,92px)] min-[1600px]:text-[clamp(96px,5.3vw,104px)]">
+              <button
+                type="button"
+                onClick={handleTitleClick}
+                onMouseEnter={() => {
+                  if (!prefersReduced) {
+                    setDecodeTrigger((n) => n + 1);
+                  }
+                }}
+                className="inline-block cursor-pointer bg-transparent p-0 text-center text-inherit focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none lg:text-left"
+                title="Hover to replay decode, click 3 times for shockwave easter egg"
+              >
                 <DecodedHeroName
                   text={siteData.brand}
                   trigger={decodeTrigger}
                   reducedMotion={prefersReduced}
                 />
-
-                {!prefersReduced && glitching && (
-                  <>
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 -translate-x-2 text-[#ff2e88]"
-                      style={{ clipPath: "inset(12% 0 48% 0)" }}
-                    >
-                      {siteData.brand}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 translate-x-2 text-[#19f0ff]"
-                      style={{ clipPath: "inset(54% 0 10% 0)" }}
-                    >
-                      {siteData.brand}
-                    </span>
-                  </>
-                )}
-              </h1>
-            </button>
+              </button>
+            </h1>
           </motion.div>
 
           {/* 4. Typing Role Line */}
@@ -401,19 +378,20 @@ export function HeroLobbySection({
               <span className="relative z-10">{siteData.hero.primaryCta}</span>
             </a>
 
-            <button
-              type="button"
-              onMouseMove={handleMagneticMove}
-              onMouseLeave={handleMagneticLeave}
-              onClick={() => {
-                playSfx("pickup");
-                setResumeOpen(true);
-              }}
-              className="clip-tactical-sm hero-btn-glitch inline-flex cursor-pointer items-center gap-2 border border-[#19f0ff] bg-[#05060f]/75 px-5 py-3 text-[13px] font-bold tracking-[0.16em] uppercase text-[#19f0ff] transition-all duration-150 hover:bg-[#19f0ff] hover:text-[#05060f] hover:shadow-[0_0_24px_rgba(25,240,255,0.6)] focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none sm:text-[14px]"
-            >
-              <FileText className="h-4 w-4" />
-              <span>{siteData.hero.resumeCta}</span>
-            </button>
+            {hasResume && siteData.links?.resume && (
+              <a
+                href={siteData.links.resume}
+                target="_blank"
+                rel="noopener noreferrer"
+                onMouseMove={handleMagneticMove}
+                onMouseLeave={handleMagneticLeave}
+                onClick={() => playSfx("pickup")}
+                className="clip-tactical-sm hero-btn-glitch inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-[#19f0ff] bg-[#05060f]/75 px-5 py-3 text-[13px] font-bold tracking-[0.16em] uppercase text-[#19f0ff] transition-all duration-150 hover:bg-[#19f0ff] hover:text-[#05060f] hover:shadow-[0_0_24px_rgba(25,240,255,0.6)] focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none sm:text-[14px]"
+              >
+                <FileText className="h-4 w-4" aria-hidden="true" />
+                <span>{siteData.hero.resumeCta}</span>
+              </a>
+            )}
           </motion.div>
 
           {/* 7. Three Angular Info Chips */}

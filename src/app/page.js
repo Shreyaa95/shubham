@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { AVATAR_PATH, HERO_CUTOUT_PHOTO } from "@/data";
+import { AVATAR_PATH, HERO_CUTOUT_PHOTO, siteData } from "@/data";
 import { getSkills } from "../../data/skills";
 import { getRoadmap } from "../../data/roadmap";
 import { SmoothScrollEngine } from "@/components/SmoothScrollEngine";
@@ -33,6 +33,7 @@ function resolvePublicAsset(assetPath) {
 export default async function HomePage() {
   const hasCustomAvatar = resolvePublicAsset(AVATAR_PATH);
   const hasHeroCutout = resolvePublicAsset(HERO_CUTOUT_PHOTO);
+  const hasResume = resolvePublicAsset(siteData.links?.resume || "/resume.pdf");
   const skillsData = await getSkills();
   const roadmapData = await getRoadmap();
 
@@ -54,6 +55,7 @@ export default async function HomePage() {
         <HeroLobbySection
           hasCustomAvatar={hasCustomAvatar}
           customHeroCutout={hasHeroCutout ? HERO_CUTOUT_PHOTO : ""}
+          hasResume={hasResume}
         />
         <ProfileSection
           hasCustomAvatar={hasCustomAvatar}

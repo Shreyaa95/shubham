@@ -10,6 +10,7 @@ import {
 } from "react";
 import { siteData } from "@/data";
 import { playTacticalSfx } from "@/lib/sound";
+import { isScrollLocked } from "@/lib/scrollLock";
 
 const GameContext = createContext(null);
 
@@ -166,19 +167,37 @@ export function GameProvider({ children }) {
   }, [pushKillFeed]);
 
   const scrollToTarget = useCallback((target, options = {}) => {
-    const lenis = lenisRef.current;
-    if (lenis) {
-      lenis.scrollTo(target, {
-        duration: options.duration ?? 1.05,
-        offset: options.offset ?? -80,
-      });
-      return;
-    }
-    if (typeof target === "number") {
-      window.scrollTo({ top: target, behavior: "smooth" });
-    } else if (typeof target === "string") {
-      const el = document.querySelector(target);
-      el?.scrollIntoView({ behavior: "smooth" });
+    const performScroll = () => {
+      const navEl = document.getElementById("command-deck-navbar");
+      const navHeight = navEl ? navEl.offsetHeight + 16 : 84;
+      const offset = options.offset ?? -navHeight;
+      const lenis = lenisRef.current;
+
+      if (lenis) {
+        lenis.scrollTo(target, {
+          duration: options.duration ?? 1.05,
+          offset,
+        });
+        return;
+      }
+
+      const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      const behavior = reduced ? "auto" : "smooth";
+
+      if (typeof target === "number") {
+        window.scrollTo({ top: Math.max(0, target), behavior });
+      } else if (typeof target === "string") {
+        const el = document.querySelector(target);
+        if (!el) return;
+        const top = el.getBoundingClientRect().top + window.scrollY + offset;
+        window.scrollTo({ top: Math.max(0, top), behavior });
+      }
+    };
+
+    if (isScrollLocked()) {
+      requestAnimationFrame(() => requestAnimationFrame(performScroll));
+    } else {
+      performScroll();
     }
   }, []);
 

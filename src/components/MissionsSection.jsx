@@ -303,8 +303,10 @@ export function MissionsSection() {
     selectedMission.previewImage || "/images/lexunveil-preview.png";
   const isRemotePreview = previewSrc.startsWith("http");
   const isPreviewLoaded = !isRemotePreview || imgLoadedUrl === previewSrc;
-  const repoHref = selectedMission.githubUrl || selectedMission.repoUrl || "#";
-  const hasExternalRepo = Boolean(repoHref && repoHref !== "#");
+  const repoHref = (selectedMission.githubUrl || selectedMission.repoUrl || "").trim();
+  const hasExternalRepo = Boolean(
+    repoHref && repoHref !== "#" && /^https?:\/\//i.test(repoHref)
+  );
   const hasMobileShot = Boolean(selectedMission.mobilePreviewImage);
 
   return (
@@ -893,18 +895,20 @@ export function MissionsSection() {
                             </a>
                           </div>
 
-                          <a
-                            href={repoHref}
-                            target={hasExternalRepo ? "_blank" : undefined}
-                            rel={hasExternalRepo ? "noopener noreferrer" : undefined}
-                            onClick={() => playSfx("tick")}
-                            className="font-orbitron inline-flex items-center gap-2 border border-[#00f0ff]/45 bg-[#05060f]/90 px-4 py-3 text-[11px] font-bold tracking-[0.16em] text-[#eaf6ff] uppercase transition-colors hover:border-[#00f0ff] hover:text-[#00f0ff] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00f0ff]"
-                            style={{ clipPath: CHAMFER_BTN_CLIP }}
-                          >
-                            <GitHubIcon className="h-3.5 w-3.5 text-[#00f0ff]" />
-                            <span>VIEW REPOSITORY</span>
-                            <ArrowUpRight className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
-                          </a>
+                          {hasExternalRepo && (
+                            <a
+                              href={repoHref}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={() => playSfx("tick")}
+                              className="font-orbitron inline-flex items-center gap-2 border border-[#00f0ff]/45 bg-[#05060f]/90 px-4 py-3 text-[11px] font-bold tracking-[0.16em] text-[#eaf6ff] uppercase transition-colors hover:border-[#00f0ff] hover:text-[#00f0ff] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00f0ff]"
+                              style={{ clipPath: CHAMFER_BTN_CLIP }}
+                            >
+                              <GitHubIcon className="h-3.5 w-3.5 text-[#00f0ff]" />
+                              <span>VIEW REPOSITORY</span>
+                              <ArrowUpRight className="h-3.5 w-3.5 opacity-80" aria-hidden="true" />
+                            </a>
+                          )}
                         </div>
                       </div>
                     </motion.div>

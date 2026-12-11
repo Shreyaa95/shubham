@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { AVATAR_PATH, HERO_CUTOUT_PHOTO, siteData } from "@/data";
 import { BOOT_SEEN_KEY, useGame } from "@/components/GameContext";
+import { forceUnlockScroll, lockScroll } from "@/lib/scrollLock";
 import { CartoonGamerAvatar } from "@/components/CartoonGamerAvatar";
 
 const BOOT_TITLE = "BOOTING PLAYER 01";
@@ -19,7 +20,7 @@ const TERMINAL_LOGS = [
 
 const BOOT_TIPS = [
   "TIP: Click any tier on the podium to inspect it",
-  "TIP: Use keys 1–6 to jump between sections",
+  "TIP: Use keys 1–7 to jump between sections",
   "TIP: Switch Orbit & Loadout views in Skill Loot",
   "TIP: Use Arrow keys to cycle Skills & Missions",
 ];
@@ -33,7 +34,7 @@ function markSessionSeen() {
 }
 
 export function DropInIntro({ hasCustomAvatar = false }) {
-  const { deployed, setDeployed, playSfx, lenisRef } = useGame();
+  const { deployed, setDeployed, playSfx } = useGame();
   const prefersReduced = useReducedMotion();
 
   // "checking" | "booting" | "ready" | "exiting" | "done"
@@ -52,7 +53,6 @@ export function DropInIntro({ hasCustomAvatar = false }) {
   const phaseRef = useRef("checking");
   const blipPlayedRef = useRef(false);
   const autoExitTimerRef = useRef(null);
-  const wipeTimerRef = useRef(null);
 
   const updatePhase = useCallback((next) => {
     phaseRef.current = next;
@@ -64,7 +64,6 @@ export function DropInIntro({ hasCustomAvatar = false }) {
       if (phaseRef.current === "exiting" || phaseRef.current === "done") return;
 
       clearTimeout(autoExitTimerRef.current);
-      clearTimeout(wipeTimerRef.current);
       markSessionSeen();
 
       if (instant) {
@@ -75,16 +74,34 @@ export function DropInIntro({ hasCustomAvatar = false }) {
 
       updatePhase("exiting");
       playSfx("bootStart");
-      // Reveal Hero underneath right as the iris opens so its stagger joins seamlessly
+      // Reveal Hero underneath right as the iris opens; a dedicated effect finalizes "done"
       setDeployed(true);
-
-      const exitMs = prefersReduced ? 280 : 560;
-      wipeTimerRef.current = setTimeout(() => {
-        updatePhase("done");
-      }, exitMs);
     },
-    [playSfx, prefersReduced, setDeployed, updatePhase]
+    [playSfx, setDeployed, updatePhase]
   );
+
+  // Dedicated transition from "exiting" -> "done" so setDeployed(true) never cancels it
+  useEffect(() => {
+    if (phase !== "exiting") return;
+    const exitMs = prefersReduced ? 280 : 560;
+    const timer = setTimeout(() => {
+      updatePhase("done");
+    }, exitMs);
+    return () => clearTimeout(timer);
+  }, [phase, prefersReduced, updatePhase]);
+
+  // Hard 6-second safety net: always finish loader, unlock scroll, and remove overlay
+  useEffect(() => {
+    if (phase === "done") return;
+    const safetyTimer = setTimeout(() => {
+      clearTimeout(autoExitTimerRef.current);
+      markSessionSeen();
+      updatePhase("done");
+      setDeployed(true);
+      forceUnlockScroll();
+    }, 6000);
+    return () => clearTimeout(safetyTimer);
+  }, [phase, setDeployed, updatePhase]);
 
   // Track viewport width so mobile skips heavy canvas cleanly
   useEffect(() => {
@@ -98,27 +115,12 @@ export function DropInIntro({ hasCustomAvatar = false }) {
     };
   }, []);
 
-  // Lock document + Lenis scroll while loader overlay is visible; restore on exit
+  // Lock document + Lenis scroll via shared ref-counted helper; always restores on exit/unmount
   const isOverlayOpen = phase !== "done" && (!deployed || phase === "exiting");
   useEffect(() => {
     if (!isOverlayOpen) return;
-
-    const html = document.documentElement;
-    const body = document.body;
-    const prevHtmlOverflow = html.style.overflow;
-    const prevBodyOverflow = body.style.overflow;
-    const activeLenis = lenisRef?.current;
-
-    html.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-    activeLenis?.stop?.();
-
-    return () => {
-      html.style.overflow = prevHtmlOverflow;
-      body.style.overflow = prevBodyOverflow;
-      activeLenis?.start?.();
-    };
-  }, [isOverlayOpen, lenisRef]);
+    return lockScroll();
+  }, [isOverlayOpen]);
 
   // Main boot controller + session gate + real readiness progress
   useEffect(() => {
@@ -263,7 +265,6 @@ export function DropInIntro({ hasCustomAvatar = false }) {
       cancelled = true;
       clearTimeout(resetTick);
       clearTimeout(autoExitTimerRef.current);
-      clearTimeout(wipeTimerRef.current);
       cancelAnimationFrame(rafId);
       window.removeEventListener("load", onDocReady);
     };
@@ -394,8 +395,8 @@ export function DropInIntro({ hasCustomAvatar = false }) {
         if (isReady) triggerExit(false);
       }}
       className={`fixed inset-0 z-[100] flex items-center justify-center select-none transition-opacity duration-300 ${
-        prefersReduced && isExiting ? "opacity-0" : "opacity-100"
-      }`}
+        isExiting ? "pointer-events-none" : ""
+      } ${prefersReduced && isExiting ? "opacity-0" : "opacity-100"}`}
     >
       {/* Inline SVG iris backdrop (solid #05060f until exit, then hexagon shutter iris mask) */}
       <svg
@@ -501,7 +502,7 @@ export function DropInIntro({ hasCustomAvatar = false }) {
             triggerExit(Boolean(prefersReduced));
           }}
           aria-label="Skip boot sequence"
-          className="clip-tactical-sm fixed top-4 right-4 z-30 cursor-pointer border border-[#19f0ff]/45 bg-[rgba(11,15,38,0.9)] px-3.5 py-1.5 font-mono text-[11px] font-bold tracking-[0.18em] text-[#9fb2d4] uppercase backdrop-blur-md transition-colors hover:border-[#19f0ff] hover:text-[#19f0ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#19f0ff] sm:top-5 sm:right-6"
+          className="clip-tactical-sm fixed top-4 right-4 z-30 inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center border border-[#19f0ff]/45 bg-[rgba(11,15,38,0.9)] px-4 py-2 font-mono text-[11px] font-bold tracking-[0.18em] text-[#9fb2d4] uppercase backdrop-blur-md transition-colors hover:border-[#19f0ff] hover:text-[#19f0ff] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#19f0ff] sm:top-5 sm:right-6"
         >
           SKIP &gt;&gt;
         </button>

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { siteData } from "@/data";
 import { useGame } from "@/components/GameContext";
+import { lockScroll } from "@/lib/scrollLock";
 
 const CHAMFER_CARD =
   "polygon(18px 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%, 0 18px)";
@@ -61,7 +62,7 @@ const RESUME_BRIEF = {
 };
 
 export function ResumeDossierModal() {
-  const { resumeOpen, setResumeOpen, playSfx, lenisRef } = useGame();
+  const { resumeOpen, setResumeOpen, playSfx } = useGame();
   const prefersReduced = useReducedMotion();
   const [viewMode, setViewMode] = useState("brief"); // "brief" | "pdf"
   const [copiedField, setCopiedField] = useState("");
@@ -78,18 +79,10 @@ export function ResumeDossierModal() {
     return () => clearTimeout(t);
   }, [resumeOpen]);
 
-  // Lock page + Lenis scroll while dossier modal is active
+  // Lock page + Lenis scroll via shared helper while dossier modal is active
   useEffect(() => {
     if (!resumeOpen) return;
-    const html = document.documentElement;
-    const body = document.body;
-    const prevHtml = html.style.overflow;
-    const prevBody = body.style.overflow;
-    const activeLenis = lenisRef?.current;
-
-    html.style.overflow = "hidden";
-    body.style.overflow = "hidden";
-    activeLenis?.stop?.();
+    const releaseLock = lockScroll();
 
     const onKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -101,12 +94,10 @@ export function ResumeDossierModal() {
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
-      html.style.overflow = prevHtml;
-      body.style.overflow = prevBody;
-      activeLenis?.start?.();
+      releaseLock();
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [lenisRef, playSfx, resumeOpen, setResumeOpen]);
+  }, [playSfx, resumeOpen, setResumeOpen]);
 
   const handleCopy = async (key, value) => {
     try {
@@ -149,7 +140,7 @@ export function ResumeDossierModal() {
               ease: [0.22, 1, 0.36, 1],
             }}
             onClick={(e) => e.stopPropagation()}
-            className="relative flex h-[90vh] w-full max-w-5xl flex-col overflow-hidden p-[1.5px] shadow-[0_28px_90px_rgba(0,0,0,0.95),0_0_42px_rgba(0,240,255,0.22)]"
+            className="relative flex h-[90dvh] w-full max-w-5xl flex-col overflow-hidden p-[1.5px] shadow-[0_28px_90px_rgba(0,0,0,0.95),0_0_42px_rgba(0,240,255,0.22)]"
             style={{ clipPath: CHAMFER_CARD }}
           >
             {/* Animated Conic Border */}

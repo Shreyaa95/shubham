@@ -12,6 +12,7 @@ import {
   Heart,
   Loader2,
   MessageSquarePlus,
+  RotateCcw,
   Send,
   Shield,
   Sparkles,
@@ -33,6 +34,7 @@ const CHAMFER_BTN_CLIP =
   "polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%)";
 
 const STORAGE_REACTED_KEY = "shubham_board_reacted_v1";
+const REVIEW_FETCH_TIMEOUT_MS = 5000;
 
 const BURST_DOTS = [
   { bx: "-36px", by: "-34px", color: "#00f0ff", delay: "0ms" },
@@ -241,29 +243,68 @@ export function SquadBoardSection() {
     return () => observer.disconnect();
   }, []);
 
-  // Load newest 9 reviews on mount
-  useEffect(() => {
-    let active = true;
-    fetch("/api/reviews?offset=0&limit=9", { cache: "no-store" })
-      .then((res) => res.json())
-      .then((data) => {
-        if (!active) return;
-        setBoardState({
-          loading: false,
-          offline: Boolean(data?.offline),
-          reviews: Array.isArray(data?.reviews) ? data.reviews : [],
-          total: Number(data?.total) || 0,
-          topQuotes: Array.isArray(data?.topQuotes) ? data.topQuotes : [],
-        });
-      })
-      .catch(() => {
-        if (!active) return;
-        setBoardState((prev) => ({ ...prev, loading: false, offline: true }));
+  const loadReviews = useCallback(async (signal) => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), REVIEW_FETCH_TIMEOUT_MS);
+
+    const onParentAbort = () => controller.abort();
+    if (signal) {
+      if (signal.aborted) {
+        clearTimeout(timeoutId);
+        return;
+      }
+      signal.addEventListener("abort", onParentAbort, { once: true });
+    }
+
+    try {
+      const res = await fetch("/api/reviews?offset=0&limit=9", {
+        cache: "no-store",
+        signal: controller.signal,
       });
-    return () => {
-      active = false;
-    };
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (signal?.aborted) return;
+      setBoardState({
+        loading: false,
+        offline: Boolean(data?.offline),
+        reviews: Array.isArray(data?.reviews) ? data.reviews : [],
+        total: Number(data?.total) || 0,
+        topQuotes: Array.isArray(data?.topQuotes) ? data.topQuotes : [],
+      });
+    } catch {
+      if (signal?.aborted) return;
+      setBoardState((prev) => ({
+        ...prev,
+        loading: false,
+        offline: true,
+      }));
+    } finally {
+      clearTimeout(timeoutId);
+      if (signal) {
+        signal.removeEventListener("abort", onParentAbort);
+      }
+    }
   }, []);
+
+  // Load newest 9 reviews on mount with 5s timeout safety
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      loadReviews(controller.signal);
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [loadReviews]);
+
+  const handleRetryBoard = useCallback(() => {
+    playSfx("tick");
+    setBoardState((prev) => ({ ...prev, loading: true, offline: false }));
+    loadReviews();
+  }, [loadReviews, playSfx]);
 
   const handleLoadMore = useCallback(async () => {
     if (loadingMore) return;
@@ -846,6 +887,15 @@ export function SquadBoardSection() {
                 <p className="mt-2 max-w-sm font-rajdhani text-base text-[#9aa8c8]">
                   Squad Board storage is not connected right now. Approved visitor notes will appear here once configured.
                 </p>
+                <button
+                  type="button"
+                  onClick={handleRetryBoard}
+                  className="font-orbitron mt-5 inline-flex min-h-[44px] cursor-pointer items-center gap-2 border border-[#00f0ff]/60 bg-[#05060f] px-5 py-2.5 text-xs font-extrabold tracking-[0.18em] text-[#00f0ff] uppercase transition-colors hover:bg-[#00f0ff]/12 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00f0ff]"
+                  style={{ clipPath: CHAMFER_BTN_CLIP }}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>RETRY CONNECTION</span>
+                </button>
               </div>
             ) : boardState.reviews.length === 0 ? (
               <div

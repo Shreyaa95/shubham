@@ -36,7 +36,7 @@ export default function RootLayout({ children }) {
       lang="en"
       className={`${chakraPetch.variable} ${orbitron.variable} ${rajdhani.variable} antialiased`}
     >
-      <body className="min-h-screen flex flex-col bg-[#05060f] text-[#eaf6ff] selection:bg-[#7a3cff] selection:text-white">
+      <body className="min-h-dvh flex flex-col bg-[#05060f] text-[#eaf6ff] selection:bg-[#7a3cff] selection:text-white">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[120] focus:bg-[#19f0ff] focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-[#05060f]"

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Crosshair, RotateCcw, Trophy, X } from "lucide-react";
 import { useGame } from "@/components/GameContext";
+import { lockScroll } from "@/lib/scrollLock";
 
 function randomTarget() {
   return {
@@ -30,13 +31,17 @@ export function TargetPracticeModal() {
 
   useEffect(() => {
     if (!targetPracticeOpen) return;
+    const releaseLock = lockScroll();
     const onKey = (e) => {
       if (e.key === "Escape") {
         setTargetPracticeOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      releaseLock();
+      window.removeEventListener("keydown", onKey);
+    };
   }, [targetPracticeOpen, setTargetPracticeOpen]);
 
   useEffect(() => {

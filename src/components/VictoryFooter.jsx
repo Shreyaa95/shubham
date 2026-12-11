@@ -314,21 +314,24 @@ export function VictoryFooter() {
 
   const socialItems = useMemo(() => {
     const list = [];
-    if (siteData.links?.github) {
+    const isExternal = (url) =>
+      typeof url === "string" && /^https?:\/\//i.test(url.trim());
+
+    if (isExternal(siteData.links?.github)) {
       list.push({
         id: "github",
         label: "GitHub",
-        href: siteData.links.github,
-        external: siteData.links.github !== "#",
+        href: siteData.links.github.trim(),
+        external: true,
         icon: GitHubIcon,
       });
     }
-    if (siteData.links?.linkedin) {
+    if (isExternal(siteData.links?.linkedin)) {
       list.push({
         id: "linkedin",
         label: "LinkedIn",
-        href: siteData.links.linkedin,
-        external: siteData.links.linkedin !== "#",
+        href: siteData.links.linkedin.trim(),
+        external: true,
         icon: LinkedInIcon,
       });
     }

@@ -12,6 +12,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Menu, Volume2, VolumeX, X } from "lucide-react";
 import { siteData } from "@/data";
 import { useGame } from "@/components/GameContext";
+import { lockScroll } from "@/lib/scrollLock";
 import { CartoonGamerAvatar } from "@/components/CartoonGamerAvatar";
 
 const HUD_TABS = [
@@ -20,7 +21,8 @@ const HUD_TABS = [
   { id: "loot", label: "LOOT", hotkey: "3" },
   { id: "rank-push", label: "RANKED", hotkey: "4" },
   { id: "missions", label: "MISSIONS", hotkey: "5" },
-  { id: "squad-up", label: "SQUAD", hotkey: "6" },
+  { id: "board", label: "BOARD", hotkey: "6" },
+  { id: "squad-up", label: "SQUAD", hotkey: "7" },
 ];
 
 const CHAMFER_MENU_CLIP =
@@ -101,9 +103,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
   const xpFillRef = useRef(null);
   const glitchTimerRef = useRef(null);
 
-  // BOARD lives on the page without a nav tab; highlight MISSIONS while reading it
   const mappedActiveId = useMemo(() => {
-    if (activeSection === "board") return "missions";
     if (HUD_TABS.some((tab) => tab.id === activeSection)) {
       return activeSection;
     }
@@ -144,6 +144,12 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
   useEffect(() => {
     return () => clearTimeout(glitchTimerRef.current);
   }, []);
+
+  // Lock scroll via shared ref-counted helper while mobile menu drawer is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    return lockScroll();
+  }, [mobileMenuOpen]);
 
   // Close mobile HUD drawer on outside click, Escape key, or desktop resize (>= 900px)
   useEffect(() => {
@@ -210,7 +216,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
     return () => clearInterval(interval);
   }, []);
 
-  // Hotkeys 1..6 to scroll to sections cleanly
+  // Hotkeys 1..7 to scroll to sections cleanly
   useEffect(() => {
     const onKeyDown = (e) => {
       if (isInputFocused(e.target)) return;
@@ -228,6 +234,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
   return (
     <motion.div
       ref={shellRef}
+      id="command-deck-navbar"
       initial={prefersReduced ? false : { scaleX: 0.45, opacity: 0 }}
       animate={{ scaleX: 1, opacity: 1 }}
       transition={
@@ -312,7 +319,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
               </div>
             </a>
 
-            {/* CENTER ZONE: 6 Slanted Tabs With Thin Dividers (>= 900px) or HUD MENU (< 900px) */}
+            {/* CENTER ZONE: 7 Slanted Tabs With Thin Dividers (>= 900px) or HUD MENU (< 900px) */}
             <div className="flex min-w-0 items-center justify-center">
               <button
                 type="button"
@@ -323,7 +330,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
                 aria-expanded={mobileMenuOpen}
                 aria-controls="hud-mobile-drawer"
                 aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
-                className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap border border-[#19f0ff]/55 bg-[#070a18]/90 px-3.5 py-1.5 font-orbitron text-[11px] font-bold tracking-[0.14em] uppercase text-[#19f0ff] transition-colors hover:bg-[#19f0ff]/12 focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none min-[900px]:hidden"
+                className="inline-flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap border border-[#19f0ff]/55 bg-[#070a18]/90 px-4 py-2 font-orbitron text-[11px] font-bold tracking-[0.14em] uppercase text-[#19f0ff] transition-colors hover:bg-[#19f0ff]/12 focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none min-[900px]:hidden"
                 style={{ clipPath: CHAMFER_BTN_CLIP }}
               >
                 {mobileMenuOpen ? (
@@ -341,7 +348,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
                 <div
                   ref={navRowRef}
                   onMouseLeave={() => setHoveredId(null)}
-                  className="relative flex items-center gap-1 min-[1100px]:gap-2"
+                  className="relative flex items-center gap-0.5 min-[1100px]:gap-1"
                 >
                   {/* TARGETING LOCK-ON RETICLE */}
                   <div
@@ -383,7 +390,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
                     const isGlitching = glitchId === tab.id;
 
                     return (
-                      <div key={tab.id} className="flex items-center gap-1 min-[1100px]:gap-2">
+                      <div key={tab.id} className="flex items-center gap-0.5 min-[1100px]:gap-1">
                         <a
                           data-hud-tab={tab.id}
                           href={`#${tab.id}`}
@@ -409,7 +416,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
                             e.currentTarget.blur();
                             jumpToSection(tab.id);
                           }}
-                          className="relative z-10 flex shrink-0 -skew-x-[16deg] items-center justify-center px-2.5 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none min-[1180px]:px-3.5"
+                          className="relative z-10 flex shrink-0 -skew-x-[16deg] items-center justify-center px-2 py-2 transition-colors focus-visible:ring-2 focus-visible:ring-[#19f0ff] focus-visible:outline-none min-[1180px]:px-3"
                         >
                           <span
                             onAnimationEnd={() => clearTabGlitch(tab.id)}
@@ -491,7 +498,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
                   soundEnabled ? "Mute UI sound effects" : "Unmute UI sound effects"
                 }
                 title={soundEnabled ? "SFX: ON" : "SFX: OFF"}
-                className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center border border-[#00f0ff]/35 bg-[#070a18]/90 text-[#00f0ff] transition-colors hover:border-[#00f0ff] hover:bg-[#00f0ff]/12 focus-visible:ring-2 focus-visible:ring-[#00f0ff] focus-visible:outline-none"
+                className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center border border-[#00f0ff]/35 bg-[#070a18]/90 text-[#00f0ff] transition-colors hover:border-[#00f0ff] hover:bg-[#00f0ff]/12 focus-visible:ring-2 focus-visible:ring-[#00f0ff] focus-visible:outline-none min-[900px]:h-8 min-[900px]:w-8"
               >
                 {soundEnabled ? (
                   <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -509,7 +516,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
                   }
                   jumpToSection("squad-up");
                 }}
-                className="hud-parallelogram-cta hud-cta-pulse relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-r from-[#ff2e93] to-[#8b5cf6] px-4 py-2 text-[11px] font-bold tracking-[0.14em] uppercase whitespace-nowrap text-[#ffffff] transition-transform hover:scale-[1.03] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#00f0ff] focus-visible:outline-none sm:px-5"
+                className="hud-parallelogram-cta hud-cta-pulse relative inline-flex min-h-[44px] shrink-0 items-center justify-center overflow-hidden bg-gradient-to-r from-[#ff2e93] to-[#8b5cf6] px-4 py-2 text-[11px] font-bold tracking-[0.14em] uppercase whitespace-nowrap text-[#ffffff] transition-transform hover:scale-[1.03] active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-[#00f0ff] focus-visible:outline-none min-[900px]:min-h-0 sm:px-5"
               >
                 {!prefersReduced && (
                   <span
@@ -553,7 +560,7 @@ export function CommandDeckNavbar({ hasCustomAvatar = false }) {
                     e.preventDefault();
                     jumpToSection(tab.id);
                   }}
-                  className={`flex items-center justify-between gap-2 whitespace-nowrap border px-3 py-2 font-orbitron text-[11px] font-bold tracking-[0.14em] uppercase transition-colors ${
+                  className={`flex min-h-[44px] items-center justify-between gap-2 whitespace-nowrap border px-3 py-2.5 font-orbitron text-[11px] font-bold tracking-[0.14em] uppercase transition-colors ${
                     isActive
                       ? "border-[#19f0ff] bg-[#19f0ff]/14 text-[#19f0ff]"
                       : "border-[#8a96b8]/25 bg-[#05060f] text-[#cbd5f5] hover:border-[#19f0ff]/55"

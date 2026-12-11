@@ -59,6 +59,16 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 6.5rem;
+  overflow-x: clip;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -71,7 +81,7 @@ body {
   background-color: var(--color-void);
   color: var(--color-text);
   font-family: var(--font-chakra), ui-sans-serif, system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 @media (pointer: fine) {
@@ -350,6 +360,30 @@ textarea:focus-visible {
 
 .hero-btn-glitch:hover {
   animation: hero-btn-glitch-kf 0.3s steps(2, end) 1;
+}
+
+.hero-glitch-text {
+  position: relative;
+}
+
+.hero-glitch-active::before,
+.hero-glitch-active::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-glitch-active::before {
+  color: #ff2e88;
+  transform: translateX(-0.5rem);
+  clip-path: inset(12% 0 48% 0);
+}
+
+.hero-glitch-active::after {
+  color: #19f0ff;
+  transform: translateX(0.5rem);
+  clip-path: inset(54% 0 10% 0);
 }
 
 .font-orbitron {

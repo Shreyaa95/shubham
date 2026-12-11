@@ -29,8 +29,7 @@ export const siteData = {
   // Replace "#" placeholders with your actual GitHub profile URL
   links: {
     github: "https://github.com/shubham-1811",
-    linkedin:
-      "https://www.linkedin.com/in/shubham-kumar-a76348328?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    linkedin: "https://www.linkedin.com/in/shubham-kumar-a76348328",
     whatsapp: "https://wa.me/917480852223",
     resume: "/resume.pdf",
   },
@@ -60,10 +59,10 @@ export const siteData = {
     { id: "lobby", label: "LOBBY", location: "DROP LOBBY", href: "#lobby" },
     { id: "profile", label: "PROFILE", location: "PLAYER PROFILE", href: "#profile" },
     { id: "loot", label: "LOOT", location: "SKILL LOOT ZONE", href: "#loot" },
-    { id: "rank-push", label: "RANK PUSH", location: "RANK PROGRESSION", href: "#rank-push" },
+    { id: "rank-push", label: "RANKED", location: "RANK PROGRESSION", href: "#rank-push" },
     { id: "missions", label: "MISSIONS", location: "MISSION SELECT", href: "#missions" },
     { id: "board", label: "BOARD", location: "SQUAD BOARD", href: "#board" },
-    { id: "squad-up", label: "SQUAD UP", location: "SQUAD LOBBY", href: "#squad-up" },
+    { id: "squad-up", label: "SQUAD", location: "SQUAD LOBBY", href: "#squad-up" },
   ],
 
   hero: {

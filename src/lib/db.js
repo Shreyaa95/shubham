@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { isMongoConfigured } from "@/lib/env";
 
 const globalForMongoose = globalThis;
+const DB_CONNECT_TIMEOUT_MS = 5000;
 
 if (!globalForMongoose.__mongooseCache) {
   globalForMongoose.__mongooseCache = { conn: null, promise: null };
@@ -26,7 +27,9 @@ export async function connectToDatabase() {
         dbName,
         bufferCommands: false,
         maxPoolSize: 10,
-        serverSelectionTimeoutMS: 5000,
+        serverSelectionTimeoutMS: DB_CONNECT_TIMEOUT_MS,
+        connectTimeoutMS: DB_CONNECT_TIMEOUT_MS,
+        socketTimeoutMS: DB_CONNECT_TIMEOUT_MS,
       })
       .then((mongooseInstance) => mongooseInstance)
       .catch((err) => {
@@ -36,7 +39,10 @@ export async function connectToDatabase() {
   }
 
   try {
-    cached.conn = await cached.promise;
+    const timeoutGuard = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Database connection timeout")), DB_CONNECT_TIMEOUT_MS + 500)
+    );
+    cached.conn = await Promise.race([cached.promise, timeoutGuard]);
     return cached.conn;
   } catch {
     cached.conn = null;

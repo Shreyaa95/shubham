@@ -22,33 +22,35 @@ function serializePublicReview(doc) {
 }
 
 export async function GET(request) {
-  await headers();
-  const { searchParams } = new URL(request.url);
-  const offset = Math.max(0, Number.parseInt(searchParams.get("offset") || "0", 10) || 0);
-  const limit = Math.max(1, Math.min(24, Number.parseInt(searchParams.get("limit") || "9", 10) || 9));
-
-  const conn = await connectToDatabase();
-  if (!conn) {
-    return NextResponse.json(
-      { offline: true, reviews: [], total: 0, topQuotes: [] },
-      { status: 200, headers: { "Cache-Control": "no-store" } }
-    );
-  }
-
   try {
+    await headers();
+    const { searchParams } = new URL(request.url);
+    const offset = Math.max(0, Number.parseInt(searchParams.get("offset") || "0", 10) || 0);
+    const limit = Math.max(1, Math.min(24, Number.parseInt(searchParams.get("limit") || "9", 10) || 9));
+
+    const conn = await connectToDatabase();
+    if (!conn) {
+      return NextResponse.json(
+        { offline: true, reviews: [], total: 0, topQuotes: [] },
+        { status: 200, headers: { "Cache-Control": "no-store" } }
+      );
+    }
+
     const [docs, total, topDocs] = await Promise.all([
       Review.find({ status: "approved" })
         .sort({ createdAt: -1 })
         .skip(offset)
         .limit(limit)
         .select("_id createdAt name role rating message avatar reactions")
+        .maxTimeMS(4500)
         .lean(),
-      Review.countDocuments({ status: "approved" }),
+      Review.countDocuments({ status: "approved" }).maxTimeMS(4500),
       offset === 0
         ? Review.find({ status: "approved" })
             .sort({ rating: -1, createdAt: -1 })
             .limit(5)
             .select("_id name rating message")
+            .maxTimeMS(4500)
             .lean()
         : Promise.resolve([]),
     ]);
@@ -69,7 +71,7 @@ export async function GET(request) {
     );
   } catch {
     return NextResponse.json(
-      { offline: true, reviews: [], total: 0, topQuotes: [] },
+      { offline: true, error: "Squad Board unavailable.", reviews: [], total: 0, topQuotes: [] },
       { status: 200, headers: { "Cache-Control": "no-store" } }
     );
   }
