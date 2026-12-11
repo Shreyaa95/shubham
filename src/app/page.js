@@ -1,69 +1,75 @@
-import Image from "next/image";
+import fs from "node:fs";
+import path from "node:path";
+import { AVATAR_PATH, HERO_CUTOUT_PHOTO } from "@/data";
+import { getSkills } from "../../data/skills";
+import { getRoadmap } from "../../data/roadmap";
+import { SmoothScrollEngine } from "@/components/SmoothScrollEngine";
+import { SeamlessBackdrop } from "@/components/SectionBackground";
+import { TacticalBackdrop } from "@/components/TacticalBackdrop";
+import { TacticalCursor } from "@/components/TacticalCursor";
+import { ZoneTransitionOverlay } from "@/components/ZoneTransitionOverlay";
+import { DropInIntro } from "@/components/DropInIntro";
+import { CommandDeckNavbar } from "@/components/CommandDeckNavbar";
+import { ScrollAvatarBridge } from "@/components/ScrollAvatarBridge";
+import { HeroLobbySection } from "@/components/HeroLobbySection";
+import { ProfileSection } from "@/components/ProfileSection";
+import { SkillReactorSection } from "@/components/SkillReactorSection";
+import { SeasonPassSection } from "@/components/SeasonPassSection";
+import { MissionsSection } from "@/components/MissionsSection";
+import { MatchHistorySection } from "@/components/MatchHistorySection";
+import { SquadUpSection } from "@/components/SquadUpSection";
+import { VictoryFooter } from "@/components/VictoryFooter";
+import { TargetPracticeModal } from "@/components/TargetPracticeModal";
 
-export default function Home() {
+function resolvePublicAsset(assetPath) {
+  if (!assetPath || typeof assetPath !== "string") return false;
+  if (!assetPath.startsWith("/")) return true;
+  const diskPath = path.join(process.cwd(), "public", assetPath.slice(1));
+  return fs.existsSync(diskPath);
+}
+
+export default async function HomePage() {
+  const hasCustomAvatar = resolvePublicAsset(AVATAR_PATH);
+  const hasHeroCutout = resolvePublicAsset(HERO_CUTOUT_PHOTO);
+  const skillsData = await getSkills();
+  const roadmapData = await getRoadmap();
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <>
+      <SmoothScrollEngine />
+      <SeamlessBackdrop />
+      <TacticalBackdrop />
+      <TacticalCursor />
+      <ZoneTransitionOverlay />
+      <DropInIntro />
+      <CommandDeckNavbar hasCustomAvatar={hasCustomAvatar} />
+      <ScrollAvatarBridge
+        hasCustomAvatar={hasCustomAvatar}
+        customHeroCutout={hasHeroCutout ? HERO_CUTOUT_PHOTO : ""}
+      />
+      <main id="main-content" className="relative z-10 flex-1">
+        <HeroLobbySection
+          hasCustomAvatar={hasCustomAvatar}
+          customHeroCutout={hasHeroCutout ? HERO_CUTOUT_PHOTO : ""}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        <ProfileSection
+          hasCustomAvatar={hasCustomAvatar}
+          customHeroCutout={hasHeroCutout ? HERO_CUTOUT_PHOTO : ""}
+        />
+        <SkillReactorSection
+          skillsData={skillsData}
+          hasCustomAvatar={hasCustomAvatar}
+        />
+        <SeasonPassSection
+          roadmapData={roadmapData}
+          hasCustomAvatar={hasCustomAvatar}
+        />
+        <MissionsSection />
+        <MatchHistorySection />
+        <SquadUpSection />
       </main>
-    </div>
+      <VictoryFooter />
+      <TargetPracticeModal />
+    </>
   );
 }

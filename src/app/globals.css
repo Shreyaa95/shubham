@@ -1,26 +1,1044 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --color-void: #05060f;
+  --color-panel-top: rgba(15, 19, 46, 0.97);
+  --color-panel-bottom: rgba(6, 8, 22, 0.97);
+  --color-cyan: #00f0ff;
+  --color-violet: #8b5cf6;
+  --color-pink: #ff2e93;
+  --color-cleared: #19f5b0;
+  --color-text: #eaf6ff;
+  --color-muted: #8a96b8;
+
+  /* Section theme tokens */
+  --zone-bg: var(--color-void);
+  --zone-card: var(--color-panel-top);
+  --zone-border: rgba(25, 240, 255, 0.24);
+  --zone-text: var(--color-text);
+  --zone-muted: var(--color-muted);
+  --zone-accent: var(--color-cyan);
+  --zone-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.9), 0 0 28px -14px rgba(25, 240, 255, 0.24);
+}
+
+.zone-light,
+.zone-dark {
+  --zone-bg: var(--color-void);
+  --zone-card: linear-gradient(180deg, var(--color-panel-top), var(--color-panel-bottom));
+  --zone-border: rgba(25, 240, 255, 0.22);
+  --zone-text: var(--color-text);
+  --zone-muted: var(--color-muted);
+  --zone-accent: var(--color-cyan);
+  background-color: var(--zone-bg);
+  color: var(--zone-text);
+}
+
+.zone-graphite {
+  --zone-bg: #070918;
+  --zone-card: linear-gradient(180deg, var(--color-panel-top), var(--color-panel-bottom));
+  --zone-border: rgba(122, 60, 255, 0.28);
+  --zone-text: var(--color-text);
+  --zone-muted: var(--color-muted);
+  --zone-accent: var(--color-pink);
+  background-color: var(--zone-bg);
+  color: var(--zone-text);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-chakra), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-chakra), ui-sans-serif, system-ui, sans-serif;
+  --color-void: #05060f;
+  --color-plasma-cyan: #00f0ff;
+  --color-ultraviolet: #8b5cf6;
+  --color-hot-pink: #ff2e93;
+  --color-cleared-green: #19f5b0;
+  --color-hud-text: #eaf6ff;
+  --color-hud-muted: #8a96b8;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 6.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-void);
+  color: var(--color-text);
+  font-family: var(--font-chakra), ui-sans-serif, system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+@media (pointer: fine) {
+  .tactical-cursor-active,
+  .tactical-cursor-active a,
+  .tactical-cursor-active button {
+    cursor: none !important;
+  }
+}
+
+.font-display {
+  font-family: var(--font-chakra), ui-sans-serif, system-ui, sans-serif;
+}
+
+.velocity-skew {
+  transform: skewY(var(--scroll-skew, 0deg));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-cyan);
+  outline-offset: 2px;
+}
+
+/* =========================================================
+   GAME-HUD COMMAND NAVBAR ANIMATIONS & CHAMFER SHAPES
+   ========================================================= */
+
+.hud-chamfer-outer {
+  clip-path: polygon(
+    18px 0,
+    calc(100% - 18px) 0,
+    100% 18px,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    18px 100%,
+    0 calc(100% - 18px),
+    0 18px
+  );
+}
+
+.hud-chamfer-inner {
+  clip-path: polygon(
+    17px 0,
+    calc(100% - 17px) 0,
+    100% 17px,
+    100% calc(100% - 17px),
+    calc(100% - 17px) 100%,
+    17px 100%,
+    0 calc(100% - 17px),
+    0 17px
+  );
+  background: linear-gradient(
+    180deg,
+    var(--color-panel-top) 0%,
+    var(--color-panel-bottom) 100%
+  );
+}
+
+@keyframes hud-edge-flow {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 300% 50%;
+  }
+}
+
+.hud-neon-edge {
+  background: linear-gradient(
+    90deg,
+    var(--color-cyan),
+    var(--color-violet),
+    var(--color-pink),
+    var(--color-violet),
+    var(--color-cyan),
+    var(--color-violet),
+    var(--color-pink),
+    var(--color-violet),
+    var(--color-cyan)
+  );
+  background-size: 300% 100%;
+  animation: hud-edge-flow 7s linear infinite;
+}
+
+@keyframes hud-comet-run {
+  0% {
+    transform: translateX(-140px);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  38% {
+    transform: translateX(1240px);
+    opacity: 1;
+  }
+  42%,
+  100% {
+    transform: translateX(1240px);
+    opacity: 0;
+  }
+}
+
+.hud-comet-streak {
+  animation: hud-comet-run 4.5s ease-in-out infinite;
+}
+
+@keyframes hud-glitch-split {
+  0% {
+    translate: 0 0;
+    text-shadow: -2px 0 var(--color-cyan), 2px 0 var(--color-pink);
+  }
+  20% {
+    translate: -2px 0;
+    text-shadow: -4px 0 var(--color-cyan), 4px 0 var(--color-pink);
+  }
+  45% {
+    translate: 2px 0;
+    text-shadow: 3px 0 var(--color-cyan), -3px 0 var(--color-pink);
+  }
+  70% {
+    translate: -1px 0;
+    text-shadow: -2px 0 var(--color-cyan), 2px 0 var(--color-pink);
+  }
+  100% {
+    translate: 0 0;
+    text-shadow: none;
+  }
+}
+
+.hud-tab-glitch {
+  animation: hud-glitch-split 0.36s steps(2, end) 1;
+}
+
+@keyframes squad-cta-shine {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  30%,
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.hud-cta-shine {
+  animation: squad-cta-shine 3s ease-in-out infinite;
+}
+
+@keyframes squad-cta-pulse {
+  0%,
+  100% {
+    filter: brightness(1);
+    box-shadow: 0 0 18px rgba(255, 46, 136, 0.45);
+  }
+  50% {
+    filter: brightness(1.16);
+    box-shadow: 0 0 26px rgba(255, 46, 136, 0.7);
+  }
+}
+
+.hud-cta-pulse {
+  animation: squad-cta-pulse 3.2s ease-in-out infinite;
+}
+
+.hud-parallelogram-cta {
+  clip-path: polygon(12px 0, 100% 0, calc(100% - 12px) 100%, 0 100%);
+}
+
+/* =========================================================
+   HERO CINEMATIC LAYERS, ENERGY DISC & MARQUEE ANIMATIONS
+   ========================================================= */
+
+/* =========================================================
+   HERO ROTATING HEXAGON PLATFORM & ADDITIVE EFFECTS
+   ========================================================= */
+
+@keyframes hero-spin-ring {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hero-hex-cw {
+  animation: hero-spin-ring 30s linear infinite;
+}
+
+.hero-hex-ccw {
+  animation: hero-spin-ring 20s linear infinite reverse;
+}
+
+@keyframes hero-avatar-glow-pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.95);
+  }
+  100% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+
+.hero-avatar-glow-pulse {
+  animation: hero-avatar-glow-pulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes hero-avatar-scan {
+  0% {
+    transform: translateY(-10%);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(1050%);
+    opacity: 0;
+  }
+}
+
+.hero-scan-beam {
+  animation: hero-avatar-scan 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+@keyframes hero-light-streak {
+  0%,
+  72% {
+    transform: translate3d(-30vw, -20vh, 0) rotate(-26deg);
+    opacity: 0;
+  }
+  78% {
+    opacity: 0.24;
+  }
+  94% {
+    transform: translate3d(125vw, 32vh, 0) rotate(-26deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(125vw, 32vh, 0) rotate(-26deg);
+    opacity: 0;
+  }
+}
+
+.hero-light-streak-1 {
+  animation: hero-light-streak 7.5s linear infinite;
+}
+
+.hero-light-streak-2 {
+  animation: hero-light-streak 10.5s linear infinite 3.8s;
+}
+
+@keyframes hero-btn-glitch-kf {
+  0% {
+    transform: translateX(0);
+    text-shadow: -2px 0 var(--color-cyan), 2px 0 var(--color-pink);
+  }
+  30% {
+    transform: translateX(-2px);
+    text-shadow: 2px 0 var(--color-cyan), -2px 0 var(--color-pink);
+  }
+  65% {
+    transform: translateX(2px);
+    text-shadow: -2px 0 var(--color-pink), 2px 0 var(--color-cyan);
+  }
+  100% {
+    transform: translateX(0);
+    text-shadow: none;
+  }
+}
+
+.hero-btn-glitch:hover {
+  animation: hero-btn-glitch-kf 0.3s steps(2, end) 1;
+}
+
+.font-orbitron {
+  font-family: var(--font-orbitron), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-rajdhani {
+  font-family: var(--font-rajdhani), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* =========================================================
+   HOLOGRAM SPAWN POD & PLAYER DOSSIER ANIMATIONS
+   ========================================================= */
+
+.about-paused,
+.about-paused * {
+  animation-play-state: paused !important;
+}
+
+@keyframes pod-floor-pulse-kf {
+  0% {
+    transform: rotateX(70deg) scale(0.6);
+    opacity: 0.8;
+  }
+  100% {
+    transform: rotateX(70deg) scale(1.3);
+    opacity: 0;
+  }
+}
+
+.pod-floor-ring {
+  animation: pod-floor-pulse-kf 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes pod-beam-particle-kf {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  85% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(0, -170px, 0);
+    opacity: 0;
+  }
+}
+
+.pod-beam-particle {
+  animation: pod-beam-particle-kf linear infinite;
+}
+
+.holo-avatar-scanlines::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    transparent 0 3px,
+    rgba(0, 240, 255, 0.04) 3px 4px
+  );
+  mix-blend-mode: screen;
+  opacity: var(--holo-opacity, 0);
+  transition: opacity 0.25s ease;
+}
+
+/* Dossier 5s CTA shine sweep */
+@keyframes dossier-cta-sweep-kf {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  22%,
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+  }
+}
+
+.dossier-cta-sweep {
+  animation: dossier-cta-sweep-kf 5s ease-in-out infinite;
+}
+
+@keyframes profile-glyph-float-kf {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.08;
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+    opacity: 0.12;
+  }
+}
+
+.profile-glyph-float {
+  animation: profile-glyph-float-kf 9s ease-in-out infinite;
+}
+
+/* =========================================================
+   SKILL REACTOR HUD WHEEL & INSPECT PANEL ANIMATIONS
+   ========================================================= */
+
+.reactor-paused,
+.reactor-paused * {
+  animation-play-state: paused !important;
+}
+
+@keyframes reactor-spin-cw-kf {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.reactor-core-spin {
+  transform-origin: 500px 500px;
+  animation: reactor-spin-cw-kf 30s linear infinite;
+}
+
+.reactor-tick-spin {
+  transform-origin: 500px 500px;
+  animation: reactor-spin-cw-kf 60s linear infinite;
+}
+
+.reactor-sweep-spin {
+  animation: reactor-spin-cw-kf 8s linear infinite;
+}
+
+@keyframes reactor-core-flash-kf {
+  0% {
+    transform: scale(0.78);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+.reactor-core-flash {
+  transform-origin: 500px 500px;
+  animation: reactor-core-flash-kf 0.65s cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
+}
+
+@keyframes reactor-inspect-enter-kf {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.reactor-inspect-enter {
+  animation: reactor-inspect-enter-kf 180ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+/* =========================================================
+   SEASON PASS LEARNING ROADMAP ANIMATIONS
+   ========================================================= */
+
+.season-paused,
+.season-paused * {
+  animation-play-state: paused !important;
+}
+
+@keyframes season-border-spin-kf {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.season-border-runner {
+  animation: season-border-spin-kf 6s linear infinite;
+}
+
+@keyframes season-marker-bob-kf {
+  0%,
+  100% {
+    transform: translate3d(-50%, -3px, 0);
+  }
+  50% {
+    transform: translate3d(-50%, 3px, 0);
+  }
+}
+
+.season-marker-bob {
+  animation: season-marker-bob-kf 2.6s ease-in-out infinite;
+}
+
+@keyframes season-gate-pulse-kf {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.season-gate-pulse {
+  animation: season-gate-pulse-kf 2.8s ease-in-out infinite;
+}
+
+/* =========================================================
+   AAA HUD SYSTEM: GRID PULSE, RANKED PODIUM SHIMMER & BURST
+   ========================================================= */
+
+@keyframes aaa-grid-pulse-kf {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1.25;
+  }
+}
+
+.aaa-grid-pulse {
+  animation: aaa-grid-pulse-kf 7s ease-in-out infinite;
+}
+
+@keyframes hud-cta-ripple-kf {
+  0% {
+    transform: scale(0.2);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.hud-cta-ripple {
+  animation: hud-cta-ripple-kf 450ms cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
+}
+
+@keyframes ranked-avatar-bob-kf {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.ranked-avatar-bob {
+  animation: ranked-avatar-bob-kf 3s ease-in-out infinite;
+}
+
+@keyframes ranked-quest-orb-kf {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  72% {
+    offset-distance: 100%;
+    opacity: 0.95;
+  }
+  88%,
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+
+.ranked-quest-orb {
+  offset-rotate: 0deg;
+  animation: ranked-quest-orb-kf 3.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+/* =========================================================
+   MISSIONS LOADOUT CARDS & CAREER CHARGE PULSE
+   ========================================================= */
+
+@keyframes missions-conic-spin-kf {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.missions-conic-spin {
+  animation: missions-conic-spin-kf 5.5s linear infinite;
+}
+
+.missions-conic-spin-8s {
+  animation: missions-conic-spin-kf 8s linear infinite;
+}
+
+@keyframes missions-preview-bob-kf {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+.missions-preview-bob {
+  animation: missions-preview-bob-kf 3.6s ease-in-out infinite;
+}
+
+@keyframes missions-title-glitch-kf {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  25% {
+    transform: translate3d(-2px, 0, 0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(2px, 0, 0);
+    opacity: 0.92;
+  }
+  75% {
+    transform: translate3d(-1px, 0, 0);
+    opacity: 0.96;
+  }
+}
+
+.missions-title-glitch:hover {
+  animation: missions-title-glitch-kf 260ms steps(2, end) 1;
+}
+
+@keyframes missions-particle-float-kf {
+  0%,
+  100% {
+    transform: translate3d(0, 0px, 0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(0, -16px, 0);
+    opacity: 0.65;
+  }
+}
+
+.missions-particle-float {
+  animation: missions-particle-float-kf ease-in-out infinite;
+}
+
+@keyframes missions-foil-sweep-kf {
+  0% {
+    transform: translateX(-160%) skewX(-22deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  34%,
+  100% {
+    transform: translateX(300%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.missions-foil-sweep {
+  animation: missions-foil-sweep-kf 4s ease-in-out infinite;
+}
+
+@keyframes missions-stamp-slam-kf {
+  0% {
+    transform: scale(2.1) rotate(-14deg);
+    opacity: 0;
+  }
+  72% {
+    transform: scale(0.94) rotate(-5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(-6deg);
+    opacity: 1;
+  }
+}
+
+.missions-stamp-slam {
+  opacity: 0;
+  animation: missions-stamp-slam-kf 380ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+.missions-crt-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    rgba(0, 240, 255, 0.065) 2px,
+    rgba(0, 240, 255, 0.065) 4px
+  );
+}
+
+@keyframes missions-crt-flicker-kf {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 0.96;
+  }
+  50% {
+    opacity: 0.84;
+  }
+  52% {
+    opacity: 0.98;
+  }
+  84% {
+    opacity: 0.93;
+  }
+}
+
+.missions-crt-flicker {
+  animation: missions-crt-flicker-kf 5.2s steps(2, end) infinite;
+}
+
+@keyframes missions-repo-pulse-kf {
+  0%,
+  100% {
+    opacity: 0.42;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.03);
+  }
+}
+
+.missions-repo-pulse {
+  animation: missions-repo-pulse-kf 2.4s ease-in-out infinite;
+}
+
+@keyframes missions-entry-sweep-kf {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translateX(260%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.missions-entry-sweep {
+  opacity: 0;
+  animation: missions-entry-sweep-kf 850ms cubic-bezier(0.22, 1, 0.36, 1) 180ms 1 forwards;
+}
+
+@keyframes skills-view-wipe-kf {
+  0% {
+    transform: translateX(-110%) skewX(-18deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translateX(210%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.skills-view-wipe {
+  animation: skills-view-wipe-kf 260ms cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+@keyframes match-line-pulse-kf {
+  0% {
+    transform: translateY(-24%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(380%);
+    opacity: 0;
+  }
+}
+
+.match-line-pulse {
+  animation: match-line-pulse-kf 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.aaa-panel-hover {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+@media (pointer: fine) {
+  .aaa-panel-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px -10px rgba(0, 240, 255, 0.28);
+  }
+}
+
+/* =========================================================
+   EXISTING SITE UTILITIES (RE-THEMED TO VOID RGB)
+   ========================================================= */
+
+.clip-tactical {
+  clip-path: polygon(
+    14px 0,
+    100% 0,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    0 100%,
+    0 14px
+  );
+}
+
+.clip-tactical-sm {
+  clip-path: polygon(
+    8px 0,
+    100% 0,
+    100% calc(100% - 8px),
+    calc(100% - 8px) 100%,
+    0 100%,
+    0 8px
+  );
+}
+
+.zone-panel {
+  background: linear-gradient(
+    180deg,
+    var(--color-panel-top) 0%,
+    var(--color-panel-bottom) 100%
+  );
+  border: 1px solid var(--zone-border);
+  box-shadow: var(--zone-shadow);
+  backdrop-filter: blur(14px);
+}
+
+.primary-action-btn {
+  background: linear-gradient(135deg, var(--color-cyan), var(--color-violet));
+  color: var(--color-void);
+  transition:
+    filter 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.16s ease;
+}
+
+.primary-action-btn:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 12px 28px -6px rgba(25, 240, 255, 0.45);
+}
+
+.hazard-tape {
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(122, 60, 255, 0.65) 0px,
+    rgba(122, 60, 255, 0.65) 8px,
+    var(--color-void) 8px,
+    var(--color-void) 16px
+  );
+}
+
+.film-grain {
+  background-image: radial-gradient(rgba(138, 150, 184, 0.08) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+@keyframes holographic-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.legendary-holo-border {
+  background: linear-gradient(
+    120deg,
+    var(--color-cyan),
+    var(--color-violet),
+    var(--color-pink),
+    var(--color-cyan)
+  );
+  background-size: 280% 280%;
+  animation: holographic-shift 6s ease infinite;
+}
+
+@keyframes shine-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+  }
+  45%,
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+.shine-sweep {
+  animation: shine-sweep 4.2s ease-in-out infinite;
+}
+
+@keyframes tactical-shake {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  20% {
+    transform: translate3d(-5px, 3px, 0);
+  }
+  40% {
+    transform: translate3d(5px, -4px, 0);
+  }
+  60% {
+    transform: translate3d(-4px, -2px, 0);
+  }
+  80% {
+    transform: translate3d(4px, 2px, 0);
+  }
+}
+
+.tactical-shake {
+  animation: tactical-shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-neon-edge,
+  .hud-comet-streak,
+  .hud-tab-glitch,
+  .hud-cta-shine,
+  .hud-cta-pulse,
+  .hero-hex-cw,
+  .hero-hex-ccw,
+  .hero-avatar-glow-pulse,
+  .hero-scan-beam,
+  .hero-light-streak-1,
+  .hero-light-streak-2,
+  .hero-btn-glitch:hover,
+  .pod-floor-ring,
+  .pod-beam-particle,
+  .dossier-cta-sweep,
+  .profile-glyph-float,
+  .reactor-core-spin,
+  .reactor-tick-spin,
+  .reactor-sweep-spin,
+  .reactor-core-flash,
+  .reactor-inspect-enter,
+  .season-border-runner,
+  .season-marker-bob,
+  .season-gate-pulse,
+  .aaa-grid-pulse,
+  .hud-cta-ripple,
+  .ranked-avatar-bob,
+  .ranked-quest-orb,
+  .missions-conic-spin,
+  .missions-conic-spin-8s,
+  .missions-preview-bob,
+  .missions-title-glitch:hover,
+  .missions-particle-float,
+  .missions-foil-sweep,
+  .missions-entry-sweep,
+  .skills-view-wipe,
+  .missions-stamp-slam,
+  .missions-crt-flicker,
+  .missions-repo-pulse,
+  .match-line-pulse,
+  .shine-sweep,
+  .tactical-shake,
+  .legendary-holo-border {
+    animation: none !important;
+  }
+  .velocity-skew {
+    transform: none !important;
+  }
 }
